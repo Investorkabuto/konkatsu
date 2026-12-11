@@ -1,0 +1,15 @@
+{
+  "name": "konkatsu-slot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "婚活スロット (Cloudflare Workers Static Assets)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "whoami": "wrangler whoami"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

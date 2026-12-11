@@ -1,0 +1,2340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060612" />
+  <title>婚活スロット — 出玉で格上と父親の壁をブチ抜け</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #050510;
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff2bd6;
+      --neon-gold: #ffd700;
+      --neon-red: #ff2a55;
+      --neon-green: #22ff88;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 25%, #231048 0%, #050510 72%);
+      color: var(--text-main);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .cabinet {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 880px;
+      background: linear-gradient(180deg, #171236 0%, #0a091b 55%, #160c2d 100%);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow:
+        0 0 36px rgba(255, 215, 0, 0.25),
+        0 0 64px rgba(255, 43, 214, 0.22),
+        inset 0 0 24px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .led-frame {
+      position: absolute;
+      inset: 3px;
+      border-radius: 23px;
+      pointer-events: none;
+      z-index: 4;
+      border: 6px dotted #ffd700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.75), inset 0 0 14px rgba(255, 215, 0, 0.45);
+      animation: ledPulse 1.4s ease-in-out infinite;
+    }
+
+    .cabinet.fever-mode .led-frame {
+      border-color: #ff2bd6;
+      animation: ledRainbow 0.45s linear infinite;
+    }
+
+    .cabinet.aura-red .led-frame { border-color: #ff2a55; box-shadow: 0 0 22px #ff2a55; }
+    .cabinet.aura-gold .led-frame { border-color: #ffd700; box-shadow: 0 0 26px #ffd700; }
+    .cabinet.aura-rainbow .led-frame { animation: ledRainbow 0.35s linear infinite; }
+    .cabinet.aura-dark .led-frame { border-color: #475569; box-shadow: 0 0 10px #1e293b; animation: none; }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 0.78; filter: brightness(1); }
+      50% { opacity: 1; filter: brightness(1.35); }
+    }
+
+    @keyframes ledRainbow {
+      0% { border-color: #ff2a55; box-shadow: 0 0 24px #ff2a55; }
+      25% { border-color: #ffd700; box-shadow: 0 0 24px #ffd700; }
+      50% { border-color: #22ff88; box-shadow: 0 0 24px #22ff88; }
+      75% { border-color: #00f0ff; box-shadow: 0 0 24px #00f0ff; }
+      100% { border-color: #ff2a55; box-shadow: 0 0 24px #ff2a55; }
+    }
+
+    .bg-sunburst {
+      position: absolute;
+      inset: -40%;
+      z-index: 0;
+      opacity: 0.14;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 43, 214, 0.55) 0deg 10deg,
+        rgba(255, 215, 0, 0.45) 10deg 20deg,
+        rgba(0, 240, 255, 0.45) 20deg 30deg
+      );
+      animation: spinSun 18s linear infinite;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .cabinet.fever-mode .bg-sunburst { opacity: 0.42; animation-duration: 7s; }
+
+    @keyframes spinSun {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    #coinCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 26;
+    }
+
+    .cabinet.shake-light { animation: shakeLight 0.18s ease-in-out; }
+    .cabinet.shake-heavy { animation: shakeHeavy 0.36s ease-in-out; }
+    .cabinet.sakibare-flash { animation: sakibareFlash 0.5s ease-out; }
+
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(-3px, 2px); }
+      66% { transform: translate(3px, -2px); }
+    }
+
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      20% { transform: translate(-9px, 6px) scale(1.015); }
+      40% { transform: translate(9px, -6px) scale(1.015); }
+      60% { transform: translate(-7px, -4px) scale(1.01); }
+      80% { transform: translate(7px, 5px) scale(1.005); }
+    }
+
+    @keyframes sakibareFlash {
+      0% { filter: brightness(2.2); }
+      40% { filter: brightness(1.4); }
+      100% { filter: brightness(1); }
+    }
+
+    .cabinet-inner {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 48, 44, 0.9), rgba(14, 18, 42, 0.9));
+      border: 1px solid rgba(34, 255, 136, 0.45);
+      flex-shrink: 0;
+    }
+
+    .top-badge-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .rank-chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 6px; border-radius: 6px;
+      font-size: 12px; font-weight: 900; background: #0f172a; border: 1.5px solid #22ff88; color: #22ff88;
+    }
+    .top-ticker { font-size: 11px; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .mini-btn.muted { opacity: 0.6; border-color: #ff2a55; }
+
+    /* Status & Hensachi Panel */
+    .status-panel {
+      background: rgba(8, 8, 22, 0.85);
+      border: 1.5px solid rgba(255, 215, 0, 0.45);
+      border-radius: 13px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+    .status-row-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 900; gap: 6px; }
+    .age-phase-label { color: #ffd700; }
+    .next-milestone { color: #94a3b8; font-size: 10.5px; font-weight: 800; }
+
+    .dot-track {
+      display: flex; align-items: center; justify-content: space-between; gap: 2px;
+      margin: 5px 0 6px; padding: 3px 4px; background: rgba(255, 255, 255, 0.05); border-radius: 999px;
+    }
+    .t-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(148, 163, 184, 0.3); transition: all 0.15s ease; }
+    .t-dot.done { background: #38bdf8; }
+    .t-dot.done.fever { background: #ff2bd6; }
+    .t-dot.current { background: #ffd700; box-shadow: 0 0 8px #ffd700; transform: scale(1.45); }
+    .t-dot.milestone { width: 8px; height: 8px; border: 1px solid #ffd700; }
+
+    .hensachi-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .hensachi-block { display: flex; align-items: baseline; gap: 6px; }
+    .hensachi-label { font-size: 10px; color: #cbd5e1; font-weight: 800; }
+    .hensachi-val { font-size: 26px; line-height: 1; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(0, 240, 255, 0.65); }
+    .hensachi-delta { font-size: 13px; font-weight: 900; color: #22ff88; font-variant-numeric: tabular-nums; }
+    .hensachi-delta.neg { color: #ff2a55; }
+
+    .fever-stats { display: flex; align-items: center; gap: 8px; }
+    .combo-badge {
+      display: none; padding: 2px 8px; border-radius: 8px; font-size: 15px; font-weight: 900;
+      color: #fff; background: linear-gradient(90deg, #ff2a55, #ffd700, #00f0ff);
+      -webkit-text-stroke: 0.6px #000; box-shadow: 0 0 14px rgba(255, 43, 214, 0.75); transform: skewX(-8deg);
+    }
+    .combo-badge.active { display: inline-block; }
+    .spin-counter-box { text-align: right; line-height: 1.15; }
+    .spin-counter-box .sc-l { font-size: 9.5px; color: #94a3b8; font-weight: 800; }
+    .spin-counter-box .sc-v { font-size: 14px; color: #ffd700; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    /* UPPER MONITOR */
+    .monitor-frame {
+      position: relative; flex: 1; min-height: 120px; border-radius: 14px;
+      background: radial-gradient(circle at 50% 40%, #241350 0%, #09081a 82%);
+      border: 2.5px solid #00f0ff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 28px rgba(0, 0, 0, 0.9);
+      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px 10px; text-align: center;
+    }
+    .monitor-frame.bg-blue { background: radial-gradient(circle at 50% 40%, #0d4578 0%, #071226 85%); border-color: #38bdf8; }
+    .monitor-frame.bg-green { background: radial-gradient(circle at 50% 40%, #0a5436 0%, #061c14 85%); border-color: #22ff88; }
+    .monitor-frame.bg-red { background: radial-gradient(circle at 50% 40%, #7a0c28 0%, #1d050c 85%); border-color: #ff2a55; }
+    .monitor-frame.bg-gold { background: radial-gradient(circle at 50% 40%, #805b00 0%, #1c1202 85%); border-color: #ffd700; }
+    .monitor-frame.bg-dark { background: radial-gradient(circle at 50% 40%, #1e293b 0%, #020617 88%); border-color: #64748b; }
+    .monitor-frame.bg-tiger {
+      background: repeating-linear-gradient(-45deg, #f59e0b 0px, #f59e0b 14px, #140f03 14px, #140f03 28px);
+      border-color: #ffd700;
+    }
+    .monitor-frame.bg-rainbow {
+      background: linear-gradient(135deg, #ff2a55, #ffd700, #22ff88, #00f0ff, #a855f7, #ff2bd6);
+      background-size: 300% 300%; animation: rainbowBg 1.6s ease infinite; border-color: #ffffff;
+    }
+    @keyframes rainbowBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .monitor-scanline {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px);
+      pointer-events: none; z-index: 1;
+    }
+    .monitor-content {
+      position: relative; z-index: 2; width: 100%;
+      background: rgba(5, 5, 16, 0.64); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .mon-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 900; padding: 2px 9px;
+      border-radius: 999px; background: rgba(255, 215, 0, 0.22); border: 1px solid rgba(255, 215, 0, 0.65);
+      color: #ffd700; margin-bottom: 4px;
+    }
+    .mon-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 900; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); }
+    .mon-visual { font-size: 26px; line-height: 1.1; margin-bottom: 2px; }
+
+    .action-gauge-wrap { margin-top: 6px; width: 100%; }
+    .action-gauge-track { width: 100%; height: 11px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+    .action-gauge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f0ff, #22ff88, #ffd700, #ff2a55); transition: width 0.06s linear; }
+    .action-gauge-label { font-size: 10.5px; font-weight: 900; color: #ffd700; margin-top: 3px; }
+
+    /* 3 STAT REELS */
+    .reels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex-shrink: 0; }
+    .reel-unit {
+      border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      padding: 2.5px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+    .reel-unit.hot { background: linear-gradient(180deg, #ff2bd6, #ffd700, #00f0ff); box-shadow: 0 0 18px rgba(255, 215, 0, 0.7); }
+    .reel-unit.cold { background: linear-gradient(180deg, #64748b, #334155); }
+    .reel-header { text-align: center; font-size: 10.5px; font-weight: 900; color: #1c0f00; padding: 2px 4px; white-space: nowrap; }
+    .reel-unit.cold .reel-header { color: #e2e8f0; }
+
+    .reel-drum {
+      position: relative; height: 68px;
+      background: linear-gradient(180deg, #94a3b8 0%, #ffffff 30%, #ffffff 70%, #94a3b8 100%);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      box-shadow: inset 0 8px 10px rgba(0,0,0,0.3), inset 0 -8px 10px rgba(0,0,0,0.3);
+    }
+    .reel-drum.val-neg { background: linear-gradient(180deg, #475569 0%, #cbd5e1 40%, #cbd5e1 60%, #475569 100%); }
+    .reel-drum.val-red { background: linear-gradient(180deg, #fca5a5 0%, #fff1f2 35%, #fff1f2 65%, #fb7185 100%); }
+    .reel-drum.val-gold { background: linear-gradient(180deg, #fcd34d 0%, #fef9c3 35%, #fef9c3 65%, #f59e0b 100%); }
+    .reel-drum.val-rainbow { background: linear-gradient(135deg, #fecdd3, #fef08a, #bbf7d0, #bae6fd, #e9d5ff); }
+
+    .reel-num {
+      font-size: 34px; font-weight: 900; line-height: 1; color: #16a34a;
+      -webkit-text-stroke: 2px #0f172a; paint-order: stroke fill;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.28); font-variant-numeric: tabular-nums;
+    }
+    .reel-num.tier-neg { color: #3b82f6; }
+    .reel-num.tier-mid { color: #f97316; }
+    .reel-num.tier-high { color: #ef4444; }
+    .reel-num.tier-gold { color: #eab308; }
+    .reel-num.tier-seven { color: #ff2a55; font-size: 38px; text-shadow: 0 0 12px #ffd700; }
+
+    .reel-drum.spinning .reel-num { animation: drumSpin 0.08s linear infinite; filter: blur(1.4px); }
+    .reel-drum.stopped .reel-num { animation: drumBounce 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes drumSpin {
+      0% { transform: translateY(-20px); opacity: 0.65; }
+      50% { transform: translateY(0px); opacity: 1; }
+      100% { transform: translateY(20px); opacity: 0.65; }
+    }
+    @keyframes drumBounce {
+      0% { transform: translateY(-9px) scale(1.18); }
+      65% { transform: translateY(3px) scale(0.94); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .reel-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 3px 6px; background: #0f172a; border-radius: 0 0 9px 9px; margin-top: 2px;
+      font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums;
+    }
+    .rf-total { color: #ffffff; }
+    .rf-delta { color: #ffd700; font-size: 10px; margin-left: 3px; }
+    .rf-delta.neg { color: #60a5fa; }
+    .rf-rank { padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 900; background: #334155; color: #fff; }
+    .rf-rank.r-B { background: #16a34a; }
+    .rf-rank.r-A { background: #ea580c; }
+    .rf-rank.r-S { background: #dc2626; }
+    .rf-rank.r-SS { background: linear-gradient(90deg, #ff2bd6, #ffd700); color: #090818; }
+
+    /* Story Box */
+    .story-box {
+      background: rgba(248, 250, 252, 0.96); color: #0f172a; border-radius: 12px;
+      padding: 8px 11px; min-height: 62px; border: 2px solid rgba(148, 163, 184, 0.6);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); flex-shrink: 0;
+    }
+    .story-head { font-size: 11px; font-weight: 900; color: #1e293b; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
+    .story-body { font-size: 12.5px; font-weight: 700; line-height: 1.4; color: #334155; margin: 0; }
+
+    /* Bottom Deck */
+    .control-deck { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 2px; flex-shrink: 0; gap: 8px; }
+    .deck-side-chip {
+      width: 92px; padding: 6px 6px; border-radius: 10px; background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16); text-align: center; font-size: 10px; font-weight: 800; color: #cbd5e1; line-height: 1.25;
+    }
+    .deck-side-chip strong { display: block; font-size: 12px; color: #ffd700; }
+
+    .round-push-outer {
+      position: relative; width: 102px; height: 102px; border-radius: 50%; padding: 7px;
+      background: linear-gradient(145deg, #e2e8f0, #475569 50%, #f8fafc);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 26px rgba(0, 240, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .round-push-outer.fever-ring { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 34px rgba(255, 42, 85, 0.95); }
+
+    .round-push-btn {
+      width: 100%; height: 100%; border-radius: 50%; border: 3px solid #1e293b; cursor: pointer;
+      font-family: inherit; color: #ffffff;
+      background: radial-gradient(circle at 35% 28%, #ff6b8b 0%, #dc2626 48%, #7f1d1d 100%);
+      box-shadow: inset 0 5px 10px rgba(255, 255, 255, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 4px; transition: transform 0.06s ease, filter 0.1s ease;
+    }
+    .round-push-btn:active:not(:disabled) { transform: scale(0.92); filter: brightness(1.18); }
+    .round-push-btn.mode-mash { background: radial-gradient(circle at 35% 28%, #fde047 0%, #f97316 50%, #b91c1c 100%); animation: pulseRound 0.3s ease-in-out infinite; }
+    .round-push-btn.mode-hold { background: radial-gradient(circle at 35% 28%, #ffffff 0%, #ffd700 48%, #b45309 100%); color: #1c0f00; }
+    .round-push-main { font-size: 19px; font-weight: 900; line-height: 1.05; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65); }
+    .round-push-btn.mode-hold .round-push-main { text-shadow: none; }
+    .round-push-sub { font-size: 10px; font-weight: 900; margin-top: 3px; opacity: 0.95; }
+
+    @keyframes pulseRound { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* ===== FULLSCREEN CUT-INS (Fever / Sakibare / Tiger / Father / Reject!) ===== */
+    .full-cutin {
+      position: absolute; inset: 0; z-index: 45;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; pointer-events: none; opacity: 0;
+      transform: scale(1.12); transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden;
+    }
+    .full-cutin.active { opacity: 1; transform: scale(1); }
+
+    .cutin-sunburst {
+      position: absolute; inset: -50%;
+      background: repeating-conic-gradient(from 0deg, #ff6ec7 0deg 10deg, #ffe066 10deg 20deg, #7dd3fc 20deg 30deg, #c084fc 30deg 40deg);
+      animation: spinSun 6s linear infinite; opacity: 0.92;
+    }
+    .full-cutin.type-sakibare .cutin-sunburst {
+      background: repeating-conic-gradient(from 0deg, #ff1744 0deg 12deg, #1a000d 12deg 24deg);
+    }
+    .full-cutin.type-tiger .cutin-sunburst {
+      background: repeating-linear-gradient(-45deg, #f59e0b 0px, #f59e0b 24px, #140e02 24px, #140e02 48px);
+      animation: none;
+    }
+    .full-cutin.type-father .cutin-sunburst {
+      background: repeating-conic-gradient(from 0deg, #991b1b 0deg 10deg, #090304 10deg 20deg, #450a0a 20deg 30deg);
+      animation-duration: 3.5s;
+    }
+    .full-cutin.type-reject .cutin-sunburst {
+      background: radial-gradient(circle, #1e293b 0%, #020617 75%);
+      animation: none;
+      opacity: 0.96;
+    }
+
+    .cutin-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cutin-emoji { font-size: 64px; line-height: 1; display: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.8)); }
+    .cutin-emoji.show { display: block; }
+
+    .cutin-top-text {
+      font-size: 50px; font-weight: 900; line-height: 1; letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ff79c6 0%, #ffe66d 45%, #5ce1e6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(0 5px 0 #1e1030) drop-shadow(0 0 18px rgba(255,255,255,0.85));
+    }
+    .full-cutin.type-father .cutin-top-text {
+      background: linear-gradient(180deg, #ffffff 0%, #ff4d4d 60%, #991b1b 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .full-cutin.type-reject .cutin-top-text {
+      background: linear-gradient(180deg, #cbd5e1 0%, #60a5fa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .cutin-main-text {
+      font-size: 40px; font-weight: 900; line-height: 1.08; color: #ffd700;
+      -webkit-text-stroke: 3px #1e0b00; paint-order: stroke fill;
+      filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 6px 0 rgba(0,0,0,0.65));
+    }
+    .full-cutin.type-father .cutin-main-text { color: #ff2a55; -webkit-text-stroke: 3px #ffffff; }
+    .full-cutin.type-reject .cutin-main-text { color: #94a3b8; -webkit-text-stroke: 2.5px #0f172a; }
+
+    .cutin-sevens {
+      font-size: 44px; font-weight: 900; letter-spacing: 0.12em; color: #ff1e42;
+      -webkit-text-stroke: 2.5px #ffffff; paint-order: stroke fill;
+      filter: drop-shadow(0 5px 0 #29000b) drop-shadow(0 0 16px #ffd700);
+    }
+
+    .cutin-sub-pill {
+      margin-top: 6px; padding: 8px 16px; border-radius: 14px; max-width: 340px;
+      background: rgba(9, 8, 24, 0.9); border: 2px solid #ffd700; color: #ffffff;
+      font-size: 13.5px; font-weight: 900; line-height: 1.4;
+    }
+    .full-cutin.type-father .cutin-sub-pill { border-color: #ff2a55; color: #fecdd3; }
+    .full-cutin.type-reject .cutin-sub-pill { border-color: #60a5fa; color: #cbd5e1; }
+
+    /* Blackout Freeze */
+    .freeze-overlay {
+      position: absolute; inset: 0; z-index: 50; background: #000000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .freeze-overlay.active { opacity: 1; pointer-events: auto; }
+    .freeze-text {
+      font-size: 32px; font-weight: 900;
+      background: linear-gradient(90deg, #ff2bd6, #ffd700, #00f0ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      opacity: 0; transform: scale(0.75); transition: all 0.35s ease;
+    }
+    .freeze-overlay.reveal .freeze-text { opacity: 1; transform: scale(1.08); }
+
+    /* Overlays */
+    .overlay {
+      position: absolute; inset: 0; z-index: 35; background: rgba(7, 6, 20, 0.96);
+      display: flex; flex-direction: column; padding: 18px 16px; overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+
+    .title-hero { text-align: center; margin: 10px 0 14px; }
+    .title-kicker {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      background: rgba(255, 43, 214, 0.22); border: 1px solid rgba(255, 43, 214, 0.65); color: #ff99ec; margin-bottom: 8px;
+    }
+    .title-logo {
+      font-size: 38px; font-weight: 900; line-height: 1.1; margin: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #ffd700 50%, #ff2bd6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(255, 43, 214, 0.6));
+    }
+    .title-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; margin: 8px 0 0; }
+
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+    .gender-card {
+      background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.18);
+      border-radius: 16px; padding: 12px 10px; text-align: center; cursor: pointer; color: #fff; transition: all 0.14s ease;
+    }
+    .gender-card.selected { background: rgba(0, 240, 255, 0.16); border-color: #00f0ff; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4); transform: translateY(-2px); }
+    .gender-emoji { font-size: 34px; display: block; margin-bottom: 4px; }
+    .gender-name { font-size: 15px; font-weight: 900; }
+    .gender-sub { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
+
+    .start-cta {
+      width: 100%; padding: 16px; border-radius: 18px; border: none; font-family: inherit; font-size: 19px; font-weight: 900;
+      color: #ffffff; background: linear-gradient(180deg, #ff3b7f 0%, #c81054 60%, #8a0737 100%);
+      box-shadow: 0 6px 0 #4d0420, 0 0 26px rgba(255, 43, 127, 0.7); cursor: pointer;
+    }
+    .start-cta:active { transform: translateY(3px); }
+
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; padding-top: 14px; }
+    .mini-stat { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 6px; text-align: center; }
+    .mini-stat .k { font-size: 10px; color: var(--text-dim); font-weight: 700; }
+    .mini-stat .v { font-size: 15px; font-weight: 900; color: #ffd700; margin-top: 2px; }
+
+    /* Choice Overlay with Requirements & Success Rate */
+    .partner-card {
+      background: linear-gradient(160deg, rgba(36, 18, 76, 0.96), rgba(10, 10, 26, 0.98));
+      border: 2.5px solid #ffd700; border-radius: 18px; padding: 14px; text-align: center;
+      box-shadow: 0 0 34px rgba(255, 215, 0, 0.4); margin: 8px 0 12px;
+    }
+    .partner-rank-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; background: #ffd700; color: #090818; margin-bottom: 4px; }
+    .partner-avatar { font-size: 48px; margin: 2px 0 4px; }
+    .partner-name { font-size: 19px; font-weight: 900; margin: 0 0 4px; }
+    .partner-meta { font-size: 12px; color: #7dd3fc; font-weight: 700; margin-bottom: 8px; }
+    .partner-quote { font-size: 12.5px; line-height: 1.45; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
+
+    .odds-panel {
+      background: rgba(0, 0, 0, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; padding: 9px 10px; text-align: left;
+    }
+    .odds-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .odds-row:last-child { margin-bottom: 0; }
+    .odds-rate { font-size: 18px; font-weight: 900; }
+    .odds-rate.high { color: #22ff88; }
+    .odds-rate.mid { color: #ffd700; }
+    .odds-rate.low { color: #ff2a55; }
+    .req-badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.1); }
+    .req-badge.met { color: #22ff88; border: 1px solid rgba(34,255,136,0.5); }
+    .req-badge.unmet { color: #ff8099; border: 1px solid rgba(255,42,85,0.5); }
+
+    .choice-btns { display: flex; flex-direction: column; gap: 9px; margin-top: auto; }
+    .btn-marry {
+      width: 100%; padding: 15px; border-radius: 16px; border: none; font-family: inherit; font-size: 16px; font-weight: 900;
+      color: #090818; background: linear-gradient(90deg, #ffd700, #ff88cc, #00f0ff);
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.55); cursor: pointer;
+    }
+    .btn-pass {
+      width: 100%; padding: 13px; border-radius: 16px; border: 2px solid rgba(255, 42, 85, 0.8);
+      font-family: inherit; font-size: 14.5px; font-weight: 900; color: #ff99ad; background: rgba(255, 42, 85, 0.14); cursor: pointer;
+    }
+    .choice-note { text-align: center; font-size: 11px; color: var(--text-dim); }
+
+    /* Digest & Result */
+    .digest-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .digest-item {
+      background: rgba(255,255,255,0.07); border-left: 4px solid #ffd700; border-radius: 10px;
+      padding: 11px 12px; font-size: 13px; font-weight: 700; line-height: 1.45;
+      opacity: 0; transform: translateY(10px); transition: all 0.3s ease;
+    }
+    .digest-item.visible { opacity: 1; transform: translateY(0); }
+
+    .result-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; background: #ffd700; color: #060612; margin-bottom: 4px; }
+    .result-title { font-size: 22px; font-weight: 900; margin: 4px 0 6px; line-height: 1.25; }
+    .result-summary { font-size: 12.5px; line-height: 1.5; color: #e2e8f0; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 9px 11px; margin: 8px 0 10px; }
+    .result-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .result-kpi { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.14); border-radius: 11px; padding: 7px 6px; text-align: center; }
+    .result-kpi .rk-l { font-size: 10px; color: var(--text-dim); font-weight: 700; }
+    .result-kpi .rk-v { font-size: 17px; font-weight: 900; color: #00f0ff; margin-top: 2px; }
+    .share-preview-wrap { margin: 4px 0 10px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); }
+    .share-preview-wrap canvas { display: block; width: 100%; height: auto; }
+    .result-actions { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
+    .btn-x { width: 100%; padding: 12px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.28); background: #0f172a; color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-secondary { padding: 11px 8px; border-radius: 13px; border: 1px solid rgba(0,240,255,0.5); background: rgba(0,240,255,0.12); color: #7dd3fc; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn-retry { width: 100%; padding: 14px; border-radius: 15px; border: none; background: linear-gradient(90deg, #ff2bd6, #ff2a55); color: #fff; font-family: inherit; font-size: 15.5px; font-weight: 900; box-shadow: 0 0 22px rgba(255,43,214,0.55); cursor: pointer; }
+
+    .catalog-grid { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .catalog-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); }
+    .catalog-item.unlocked { border-color: rgba(255,215,0,0.55); background: rgba(255,215,0,0.09); }
+    .catalog-emoji { font-size: 24px; width: 32px; text-align: center; }
+    .catalog-info { flex: 1; }
+    .catalog-title { font-size: 13px; font-weight: 900; }
+    .catalog-hint { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+    .toast {
+      position: absolute; bottom: 116px; left: 50%; transform: translateX(-50%) translateY(10px);
+      z-index: 60; background: rgba(15,23,42,0.96); border: 1.5px solid #00f0ff; color: #fff;
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="cabinet" class="cabinet">
+      <div class="bg-sunburst"></div>
+      <div class="led-frame"></div>
+      <canvas id="coinCanvas"></canvas>
+
+      <div class="cabinet-inner">
+        <header class="top-bar">
+          <div class="top-badge-wrap">
+            <span id="topRankChip" class="rank-chip">N</span>
+            <span id="topTicker" class="top-ticker">18歳・進路ガチャ待機中</span>
+          </div>
+          <div class="top-btns">
+            <button id="btnCatalog" class="mini-btn" type="button">📖図鑑</button>
+            <button id="btnMute" class="mini-btn" type="button">🔊ON</button>
+          </div>
+        </header>
+
+        <section class="status-panel">
+          <div class="status-row-top">
+            <span id="agePhaseLabel" class="age-phase-label">18歳・春 青春期</span>
+            <span id="nextMilestone" class="next-milestone">次: 進路ガチャ確定</span>
+          </div>
+          <div id="dotTrack" class="dot-track" aria-label="進行タイムライン"></div>
+          <div class="hensachi-row">
+            <div>
+              <div class="hensachi-label">婚活偏差値（出玉）</div>
+              <div class="hensachi-block">
+                <span id="hensachiVal" class="hensachi-val">45.0</span>
+                <span id="hensachiDelta" class="hensachi-delta">+0.0</span>
+              </div>
+            </div>
+            <div class="fever-stats">
+              <span id="comboBadge" class="combo-badge">5連</span>
+              <div class="spin-counter-box">
+                <div class="sc-l">総プッシュ / 進路</div>
+                <div id="spinCounterVal" class="sc-v">0回 / 未抽選</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UPPER MONITOR -->
+        <section id="monitorFrame" class="monitor-frame">
+          <div class="monitor-scanline"></div>
+          <div class="monitor-content">
+            <div id="monVisual" class="mon-visual">🎰✨</div>
+            <div id="monTag" class="mon-tag">18歳・進路ガチャ</div>
+            <h2 id="monTitle" class="mon-title">丸ボタンを押して18歳を回せ！</h2>
+            <div id="actionGaugeWrap" class="action-gauge-wrap" style="display:none;">
+              <div class="action-gauge-track">
+                <div id="actionGaugeFill" class="action-gauge-fill"></div>
+              </div>
+              <div id="actionGaugeLabel" class="action-gauge-label">連打でオーラ昇格!!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 STAT REELS -->
+        <section class="reels-grid" aria-label="3連ステータスリール">
+          <div id="reelUnit0" class="reel-unit">
+            <div class="reel-header">💰 経済力</div>
+            <div id="reelDrum0" class="reel-drum"><span class="reel-num">7</span></div>
+            <div class="reel-footer">
+              <span><span id="statVal0" class="rf-total">30</span><span id="statDelta0" class="rf-delta"></span></span>
+              <span id="statRank0" class="rf-rank">C</span>
+            </div>
+          </div>
+          <div id="reelUnit1" class="reel-unit">
+            <div class="reel-header">✨ 魅力</div>
+            <div id="reelDrum1" class="reel-drum"><span class="reel-num">7</span></div>
+            <div class="reel-footer">
+              <span><span id="statVal1" class="rf-total">30</span><span id="statDelta1" class="rf-delta"></span></span>
+              <span id="statRank1" class="rf-rank">C</span>
+            </div>
+          </div>
+          <div id="reelUnit2" class="reel-unit">
+            <div class="reel-header">💬 コミュ力</div>
+            <div id="reelDrum2" class="reel-drum"><span class="reel-num">7</span></div>
+            <div class="reel-footer">
+              <span><span id="statVal2" class="rf-total">30</span><span id="statDelta2" class="rf-delta"></span></span>
+              <span id="statRank2" class="rf-rank">C</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Story Narration Card -->
+        <section class="story-box">
+          <div class="story-head">
+            <span id="storyTurnLabel">18歳・進路抽選</span>
+            <span id="storyRemainLabel" style="color:#dc2626;">残り44回転</span>
+          </div>
+          <p id="storyBody" class="story-body">
+            高校卒業！まずは運命の1回転目で進路を乱数抽選！出玉（ステータス）を稼いで格上と親の壁を突破しろ！
+          </p>
+        </section>
+
+        <!-- Bottom Round Physical Push Button -->
+        <footer class="control-deck">
+          <div class="deck-side-chip">
+            実力帯
+            <strong id="sideRankLabel">N 堅実枠</strong>
+          </div>
+
+          <div id="roundPushOuter" class="round-push-outer">
+            <button id="pushBtn" class="round-push-btn" type="button">
+              <span id="pushMainLabel" class="round-push-main">回せ！</span>
+              <span id="pushSubLabel" class="round-push-sub">PUSH</span>
+            </button>
+          </div>
+
+          <div class="deck-side-chip">
+            撃沈 / 親父
+            <strong id="sideFailLabel">0 / 0</strong>
+          </div>
+        </footer>
+      </div>
+
+      <!-- FULLSCREEN CUT-IN -->
+      <div id="fullCutin" class="full-cutin">
+        <div class="cutin-sunburst"></div>
+        <div class="cutin-body">
+          <div id="cutinEmoji" class="cutin-emoji">👴💢</div>
+          <div id="cutinTop" class="cutin-top-text">超 超 超</div>
+          <div id="cutinMain" class="cutin-main-text">大当たり!!</div>
+          <div id="cutinSevens" class="cutin-sevens">7 7 7</div>
+          <div id="cutinSub" class="cutin-sub-pill">婚活FEVER RUSH 突入!!</div>
+        </div>
+      </div>
+
+      <!-- Blackout Freeze Overlay -->
+      <div id="freezeOverlay" class="freeze-overlay">
+        <div id="freezeText" class="freeze-text">⚡ BLACKOUT FREEZE ⚡</div>
+        <div id="freezeSub" style="font-size:14px;color:#ffd700;margin-top:10px;font-weight:900;"></div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="titleOverlay" class="overlay">
+        <div class="title-hero">
+          <div class="title-kicker">🔥 出玉＝ステータス × 父親乱入ありのガチ婚活 🔥</div>
+          <h1 class="title-logo">婚活スロット</h1>
+          <p class="title-desc">
+            実力不足で格上に挑めば容赦なくフラれる！<br />
+            うまく行っても<strong>「相手の父親カットイン」</strong>で破談の危機！？<br />
+            FEVERで出玉を稼ぎ、親父ごと黙らせてゴールインしろ！
+          </p>
+        </div>
+
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;text-align:center;">
+          ▼ 自分のキャラクターを選択
+        </div>
+        <div class="gender-grid">
+          <button id="pickMale" class="gender-card selected" type="button">
+            <span class="gender-emoji">🧑</span>
+            <div class="gender-name">男性キャラ</div>
+            <div class="gender-sub">合コン・女医・財閥令嬢</div>
+          </button>
+          <button id="pickFemale" class="gender-card" type="button">
+            <span class="gender-emoji">👩</span>
+            <div class="gender-name">女性キャラ</div>
+            <div class="gender-sub">商社・IT社長・石油王</div>
+          </button>
+        </div>
+
+        <button id="btnStartGame" class="start-cta" type="button">
+          🎰 18歳からスタート!!
+        </button>
+        <div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:6px;">
+          ※タップで効果音ON / PCは Space キー連打でも回せます
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="k">図鑑コンプ</div>
+            <div id="statCatalog" class="v">0 / 12</div>
+          </div>
+          <div class="mini-stat">
+            <div class="k">最高偏差値</div>
+            <div id="statBestHensachi" class="v">45.0</div>
+          </div>
+          <div class="mini-stat">
+            <div class="k">総プレイ</div>
+            <div id="statPlays" class="v">0回</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proposal Choice Overlay -->
+      <div id="choiceOverlay" class="overlay hidden">
+        <div style="text-align:center;">
+          <span id="choiceHeaderPill" class="mon-tag" style="font-size:12px;">💍 プロポーズ勝負!!</span>
+        </div>
+        <div class="partner-card">
+          <div id="partnerRankPill" class="partner-rank-pill">RANK SR</div>
+          <div id="partnerAvatar" class="partner-avatar">🌸</div>
+          <h3 id="partnerName" class="partner-name">相手名</h3>
+          <div id="partnerMeta" class="partner-meta">職業 / 特徴</div>
+          <p id="partnerQuote" class="partner-quote">「セリフ」</p>
+
+          <div class="odds-panel">
+            <div class="odds-row">
+              <span>成婚期待度（出玉判定）</span>
+              <span id="oddsRateVal" class="odds-rate mid">58%</span>
+            </div>
+            <div class="odds-row">
+              <span id="reqHensachiBadge" class="req-badge unmet">目標偏差値 64.0</span>
+              <span id="reqStatBadge" class="req-badge unmet">経済力 180+</span>
+            </div>
+            <div style="font-size:10.5px;color:#fbbf24;margin-top:4px;font-weight:700;">
+              ⚠️ 成功しても「相手の父親カットイン」で破談になる可能性あり…！
+            </div>
+          </div>
+        </div>
+        <div class="choice-btns">
+          <button id="btnMarry" class="btn-marry" type="button">💍 プロポーズ勝負する!!（成功で結婚）</button>
+          <button id="btnPass" class="btn-pass" type="button">🔥 今は見送って出玉を稼ぐ（続行）</button>
+          <div id="choiceRiskNote" class="choice-note">ステータス不足で挑むとフラれて婚活続行になります</div>
+        </div>
+      </div>
+
+      <!-- Digest Overlay -->
+      <div id="digestOverlay" class="overlay hidden" style="justify-content:center;">
+        <div style="text-align:center;">
+          <div class="mon-tag" style="border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,0.16);">🎬 生涯ダイジェスト</div>
+          <h2 id="digestTitle" style="margin:6px 0 0;font-size:22px;font-weight:900;">あなたのその後の人生…</h2>
+        </div>
+        <div id="digestList" class="digest-list"></div>
+      </div>
+
+      <!-- Result Overlay -->
+      <div id="resultOverlay" class="overlay hidden">
+        <div style="text-align:center;">
+          <div id="resRankBadge" class="result-badge">RANK SSR</div>
+          <h2 id="resTitle" class="result-title">称号タイトル</h2>
+          <div id="resSubLine" style="font-size:12px;color:#7dd3fc;font-weight:700;">18歳 → 32歳で結婚</div>
+        </div>
+        <div id="resSummary" class="result-summary">サマリー</div>
+        <div class="result-kpis">
+          <div class="result-kpi">
+            <div class="rk-l">生涯幸福度</div>
+            <div id="resHappiness" class="rk-v" style="color:#ff2bd6;">95%</div>
+          </div>
+          <div class="result-kpi">
+            <div class="rk-l">最終偏差値</div>
+            <div id="resHensachi" class="rk-v">78.4</div>
+          </div>
+          <div class="result-kpi">
+            <div class="rk-l">撃沈/親父</div>
+            <div id="resFails" class="rk-v" style="color:#ffd700;">1 / 1</div>
+          </div>
+        </div>
+        <div id="sharePreviewWrap" class="share-preview-wrap"></div>
+        <div class="result-actions">
+          <button id="btnShareX" class="btn-x" type="button">𝕏 結果をXに投稿する</button>
+          <div class="btn-row-2">
+            <button id="btnSaveCard" class="btn-secondary" type="button">🖼️ カード保存</button>
+            <button id="btnCopyText" class="btn-secondary" type="button">📋 文言コピー</button>
+          </div>
+          <button id="btnRetry" class="btn-retry" type="button">🎰 もう1回 18歳から回す！</button>
+        </div>
+      </div>
+
+      <!-- Catalog Modal -->
+      <div id="catalogOverlay" class="overlay hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h2 style="margin:0;font-size:18px;font-weight:900;">📖 エンディング図鑑</h2>
+          <button id="btnCloseCatalog" class="mini-btn" type="button">✕ 閉じる</button>
+        </div>
+        <div id="catalogProgress" style="font-size:12px;color:#ffd700;font-weight:800;margin-top:6px;">解放済み: 0 / 12</div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </div>
+
+      <div id="toast" class="toast">コピーしました</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== 1. COIN SHOWER =====
+      const coinCanvas = document.getElementById('coinCanvas');
+      const coinCtx = coinCanvas.getContext('2d');
+      let coins = [];
+
+      function resizeCoinCanvas() {
+        const rect = coinCanvas.parentElement.getBoundingClientRect();
+        coinCanvas.width = rect.width;
+        coinCanvas.height = rect.height;
+      }
+
+      function spawnCoins(count = 14, fromCenter = false) {
+        const w = coinCanvas.width || 400;
+        const h = coinCanvas.height || 760;
+        for (let i = 0; i < count; i++) {
+          coins.push({
+            x: fromCenter ? w * 0.5 + (Math.random() - 0.5) * 120 : Math.random() * w,
+            y: fromCenter ? h * 0.45 + (Math.random() - 0.5) * 60 : -20 - Math.random() * 80,
+            vx: (Math.random() - 0.5) * (fromCenter ? 8 : 3.5),
+            vy: fromCenter ? -5 - Math.random() * 6 : 2.5 + Math.random() * 4.5,
+            r: 9 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28
+          });
+        }
+      }
+
+      function tickCoins() {
+        coinCtx.clearRect(0, 0, coinCanvas.width, coinCanvas.height);
+        for (let i = coins.length - 1; i >= 0; i--) {
+          const c = coins[i];
+          c.x += c.vx; c.y += c.vy; c.vy += 0.28; c.rot += c.vrot;
+          if (c.y > coinCanvas.height + 30) { coins.splice(i, 1); continue; }
+          coinCtx.save();
+          coinCtx.translate(c.x, c.y);
+          coinCtx.scale(Math.max(0.22, Math.abs(Math.cos(c.rot))), 1);
+          coinCtx.beginPath();
+          coinCtx.arc(0, 0, c.r, 0, Math.PI * 2);
+          coinCtx.fillStyle = '#ffd700';
+          coinCtx.fill();
+          coinCtx.lineWidth = 2;
+          coinCtx.strokeStyle = '#92400e';
+          coinCtx.stroke();
+          coinCtx.fillStyle = '#b45309';
+          coinCtx.fillRect(-1.6, -c.r * 0.48, 3.2, c.r * 0.96);
+          coinCtx.restore();
+        }
+        requestAnimationFrame(tickCoins);
+      }
+      window.addEventListener('resize', resizeCoinCanvas);
+      window.addEventListener('load', () => { resizeCoinCanvas(); requestAnimationFrame(tickCoins); });
+      resizeCoinCanvas();
+      requestAnimationFrame(tickCoins);
+
+      // ===== 2. DATA =====
+      const STAT_NAMES = ['経済力', '魅力', 'コミュ力'];
+
+      const ORIGINS = [
+        { id: 'university', label: '大学進学ルート', short: '大卒', desc: '合コン＆サークルで出会いが豊富！バランス型スタート', weight: 45, stats: [30, 42, 46], mult: 1.0, aura: 'blue' },
+        { id: 'highschool_work', label: '高卒・即戦力社会人', short: '高卒', desc: '18歳から収入＆貯金あり！経済力リードで序盤に強い', weight: 30, stats: [62, 36, 40], mult: 0.95, aura: 'green' },
+        { id: 'dreamer', label: '夢追い・フリーター', short: '夢追い', desc: '初期経済力は極低だが、FEVER爆発＆逆転フリーズ特化！', weight: 20, stats: [14, 40, 44], mult: 1.25, aura: 'red' },
+        { id: 'rich_family', label: '【激レア】実家太い・御曹司/お嬢様', short: '実家太', desc: '設定6濃厚!! 親父も黙る初期経済力で超高確スタート!!', weight: 5, stats: [155, 78, 68], mult: 1.18, aura: 'rainbow' }
+      ];
+
+      const SEASONS = ['春', '夏', '秋', '冬'];
+
+      const NORMAL_POSITIVE = [
+        { tag: 'アプリ活動', title: '奇跡のプロフィール写真完成！', body: '光の当たり方が神がかり、いいね通知が増え始める。', visual: '📱✨', d: [3, 12, 6] },
+        { tag: '自分磨き', title: '筋トレ＆美容課金で清潔感UP', body: 'ジムと美容院に投資。すれ違う人の視線が明らかに変わった。', visual: '💪💎', d: [4, 14, 5] },
+        { tag: '仕事充実', title: '評価アップ！年収じわ伸び', body: '担当案件が成功し、婚活市場での経済力評価がアップ！', visual: '💼📈', d: [15, 3, 5] },
+        { tag: '初回デート', title: 'ビストロ選びがドンピシャ！', body: '雰囲気の良い店で会話が弾み、次の約束もゲット！', visual: '🥂💘', d: [4, 8, 13] },
+        { tag: '合コン参戦', title: '気配り幹事力が評価される', body: '自然な話題振りで好印象！連絡先交換に成功。', visual: '🍻🔥', d: [4, 8, 15], gender: 'male' },
+        { tag: '女子会作戦', title: '優良物件の見極め眼が成長', body: 'リアルな婚活情報交換で会話テクと戦略眼がレベルアップ！', visual: '🍰✨', d: [6, 10, 13], gender: 'female' },
+        { tag: '趣味の輪', title: 'オフ会で自然体の魅力が開花', body: '共通の趣味で意気投合し、コミュニケーション力が上昇。', visual: '🎵🌟', d: [4, 9, 12] },
+        { tag: '資産形成', title: '積立投資＆副業が順調！', body: 'コツコツ積み上げた資産が将来の安心感につながる。', visual: '💰🚀', d: [16, 4, 4] }
+      ];
+
+      // Realistic setbacks & stat drops!
+      const NORMAL_NEGATIVE = [
+        { tag: 'ドタキャン', title: '待ち合わせ1時間…音信不通！', body: '「ごめん急用！」のLINEすら来ない。虚無のまま帰宅…', visual: '🌧️💔', d: [-2, -6, -5] },
+        { tag: '割り勘炎上', title: '初回デート会計で空気が凍る', body: '1円単位のやり取りで気まずい沈黙。ブロックされた…', visual: '🥶💸', d: [-4, -3, -9] },
+        { tag: '写真詐欺', title: 'プロフィール写真と別人すぎた', body: '加工レベル100の現実を突きつけられ、精神的ダメージ…', visual: '😱📸', d: [-3, -7, -4] },
+        { tag: '課金沼', title: 'アプリ課金だけ消えてマッチ0件', body: '有料プラン＋ブースト連打したが、いいね0の現実。', visual: '💸🕳️', d: [-12, -2, -2] },
+        { tag: '既読スルー', title: '3日未読スルー→退会済み表示', body: '盛り上がっていたはずの相手が突然消滅。メンタルに響く…', visual: '📱💀', d: [0, -5, -7] },
+        { tag: '親戚の圧', title: '親戚の集まりで「まだ独身？」連呼', body: '全方位からの結婚プレッシャーで自信が少し削られる…', visual: '⚡😓', d: [-2, -4, -5] }
+      ];
+
+      const FEVER_SNIPPETS = [
+        { title: 'モテ期無双!! アプローチ殺到!!', body: 'スマホの通知が鳴り止まない！出玉（ステータス）が爆伸び中！', visual: '🔥💘🔥' },
+        { title: '神トーク炸裂!! 好感度カンスト!!', body: '何を話してもウケる無敵ゾーン！格上相手にも届く勢い！', visual: '⚡✨⚡' },
+        { title: '年収＆魅力ブースト!! 確変継続!!', body: '仕事も恋も完全にかみ合い、婚活偏差値が鬼のように跳ね上がる！', visual: '💎👑💎' },
+        { title: 'SNSプチバズ!! 市場価値爆騰!!', body: '紹介案件が殺到！この出玉なら父親の壁も突破できるかも！？', visual: '🌈🚀🌈' }
+      ];
+
+      const FATHER_LINES = [
+        '「娘を（息子を）お前のような半人前には渡さん!! 出直してこい!!」',
+        '「なんだその経済力は!! 家族を養う覚悟がまるで足りん!! 帰れ!!」',
+        '「うちの家系に相応しくない!! 結婚は断固反対だ!! ちゃぶ台返し!!」',
+        '「大事な一人娘（息子）をポッと出の奴に任せられるか!! 破談だ!!」'
+      ];
+
+      // Partners now have reqHensachi & reqStat [statIndex, minVal] & fatherRisk!
+      const PARTNERS = {
+        male: [
+          { id: 'm_n_local', rank: 'N', name: '地元の優しい事務員・あかり', job: '一般事務・地元愛', income: '世帯安定型', emoji: '🌷', quote: '「休日は一緒にスーパー行って鍋しよう？」', reqHensachi: 49, reqStat: [2, 80], fatherRisk: 0.16, digest: ['結婚1年目：地元にマイホームを購入', '10年後：週末は家族で公園とモール巡り', '晩年：笑い声が絶えない温かい大往生'], endingId: 'end_local_warm', endingTitle: '地元ほっこり堅実婚', endingSummary: '背伸びせず相性抜群の相手と結ばれ、毎日が温かい幸せに包まれた人生。', baseHappiness: 82 },
+          { id: 'm_r_nurse', rank: 'R', name: '頼れる看護師・みさき', job: '総合病院 看護師', income: '共働きパワーカップル', emoji: '🩺', quote: '「あなたの健康も家計も、私がしっかり守るね！」', reqHensachi: 57, reqStat: [2, 130], fatherRisk: 0.24, digest: ['結婚2年目：共働きで貯蓄が一気に加速', '15年後：子どもも元気に成長し毎年海外旅行へ', '晩年：支え合いながら健康寿命トップクラスで満喫'], endingId: 'end_power_couple', endingTitle: '最強共働き安定婚', endingSummary: '経済力も安心感も完璧なタッグを組み、堅実かつ豊かに駆け抜けた人生。', baseHappiness: 87 },
+          { id: 'm_sr_classmate', rank: 'SR', name: '【再会】初恋の同級生・ゆい', job: 'デザイナー（中学の同級生）', income: '青春回収ルート', emoji: '🌸', isClassmate: true, quote: '「同窓会でまた会えるなんて…ずっと気になってたんだ」', reqHensachi: 61, reqStat: [1, 160], fatherRisk: 0.25, digest: ['結婚直後：学生時代の思い出話で毎晩大盛り上がり', '12年後：地元仲間とBBQを楽しむ理想の家庭に', '晩年：初恋を一生貫いた奇跡の純愛ストーリー'], endingId: 'end_classmate', endingTitle: '同窓会・初恋成就婚', endingSummary: '遠回りした先に待っていた初恋の同級生とゴールイン。青春ごと回収した神エンド。', baseHappiness: 93 },
+          { id: 'm_sr_pr', rank: 'SR', name: 'バリキャリ広報・れいな', job: '大手IT企業 広報マネージャー', income: '高収入・都心派', emoji: '✨', quote: '「お互い高め合えるパートナーって最高じゃない？」', reqHensachi: 65, reqStat: [0, 190], fatherRisk: 0.30, digest: ['結婚3年目：都心の駅近マンションで洗練された暮らし', '14年後：仕事も家庭も両立し周囲が羨む夫婦に', '晩年：世界中を旅しながら優雅なセカンドライフ'], endingId: 'end_high_spec', endingTitle: '都心ハイスペ共鳴婚', endingSummary: '刺激とリスペクトに満ちたハイレベルな夫婦生活を実現した勝ち組人生。', baseHappiness: 90 },
+          { id: 'm_ssr_trap', rank: 'SSR', name: '美貌のインフルエンサー・るな', job: 'SNSフォロワー50万人', income: '派手・波乱の予感', emoji: '💋', isTrap: true, quote: '「映える結婚式しよ♡ あ、カードの上限ちょっと超えちゃった」', reqHensachi: 60, reqStat: [0, 170], fatherRisk: 0.15, digest: ['結婚半年：ブランド爆買い＆謎の投資話が発覚し大修羅場', '3年後：波乱の離婚を経て人間観察眼がプロ級に覚醒', '晩年：修羅場エッセイが大ヒット、結果オーライの波乱万丈人生'], endingId: 'end_trap_chaos', endingTitle: '地雷踏み抜き波乱万丈エンド', endingSummary: '華やかさに飛びついた結果、ジェットコースター級の修羅場を乗り越え悟りを開いた人生。', baseHappiness: 64 },
+          { id: 'm_ssr_doctor', rank: 'SSR', name: '才色兼備の女医・かなで', job: '美容クリニック院長', income: '年収3,000万クラス', emoji: '💎', quote: '「私と釣り合うだけの器、見せてくれる？」', reqHensachi: 73, reqStat: [1, 250], fatherRisk: 0.36, digest: ['結婚1年目：都内一等地のタワマン最上階へ即引っ越し', '10年後：週末は軽井沢の別荘でワインを傾ける余裕の日々', '晩年：愛と財力に包まれた伝説の玉の輿人生'], endingId: 'end_elite_marriage', endingTitle: '完全勝利・エリート婚', endingSummary: '磨き上げた出玉が最高峰に届き、厳格な父すら黙らせて結ばれた人生。', baseHappiness: 95 },
+          { id: 'm_ur_heiress', rank: 'UR', name: '【UR】世界的財閥の令嬢・エレナ', job: 'グローバル企業 跡取り令嬢', income: '資産・桁違い', emoji: '👑', quote: '「父の厳しい審査を通れる人なんて、世界でも一握りよ」', reqHensachi: 81, reqStat: [0, 320], fatherRisk: 0.42, digest: ['結婚直後：プライベートジェットで欧州周遊ハネムーン', '15年後：世界中に別荘を持ち美食と慈善事業を謳歌', '晩年：歴史に名を刻むシンデレラストーリーとして伝説に'], endingId: 'end_ur_legend', endingTitle: '【UR】財閥逆転シンデレラ婚', endingSummary: '規格外の出玉と愛で財閥の父すらねじ伏せた、脳汁カンストの伝説人生。', baseHappiness: 99 }
+        ],
+        female: [
+          { id: 'f_n_local', rank: 'N', name: '誠実な地元公務員・けんた', job: '市役所職員・料理好き', income: '安定・家庭的', emoji: '🍀', quote: '「仕事お疲れさま！今日は俺が夕飯作っておいたよ」', reqHensachi: 49, reqStat: [2, 80], fatherRisk: 0.16, digest: ['結婚1年目：家事分担完璧、毎日手料理が並ぶストレスゼロ生活', '10年後：休日は家族でキャンプや温泉を楽しむ穏やかな日々', '晩年：一番の味方が隣にいる幸福度MAXのほっこり大往生'], endingId: 'end_local_warm', endingTitle: '地元ほっこり堅実婚', endingSummary: '優しさと安定感の塊のような相手と結ばれ、毎日が笑顔に包まれた人生。', baseHappiness: 84 },
+          { id: 'f_r_engineer', rank: 'R', name: '優しいITエンジニア・はるき', job: 'フルリモート シニアエンジニア', income: '年収850万・在宅派', emoji: '💻', quote: '「リモートだから家事も育児も半分どころか俺がやるよ」', reqHensachi: 57, reqStat: [2, 130], fatherRisk: 0.24, digest: ['結婚2年目：合理的で快適なスマートホーム生活がスタート', '12年後：資産運用も順調で家族で毎年リゾート旅へ', '晩年：自由な時間と経済的余裕を両立した理想の現代婚'], endingId: 'end_power_couple', endingTitle: '最強共働き安定婚', endingSummary: '価値観もライフスタイルも完璧に噛み合い、ストレスフリーで豊かな人生。', baseHappiness: 88 },
+          { id: 'f_sr_classmate', rank: 'SR', name: '【再会】初恋の同級生・しょうた', job: '建築家（中学の同級生）', income: '青春回収ルート', emoji: '🌸', isClassmate: true, quote: '「同窓会で見た瞬間、あの頃よりずっと好きになった」', reqHensachi: 61, reqStat: [1, 160], fatherRisk: 0.25, digest: ['結婚直後：彼が設計した光あふれるオーダーメイド住宅に入居', '12年後：学生時代の友人たちとホームパーティーが恒例に', '晩年：初恋の相手と白髪になるまで手をつないだ奇跡の純愛人生'], endingId: 'end_classmate', endingTitle: '同窓会・初恋成就婚', endingSummary: '年月を経て再会した初恋の同級生とゴールイン。物語のような純愛エンド。', baseHappiness: 94 },
+          { id: 'f_sr_shosha', rank: 'SR', name: '爽やか総合商社マン・たくみ', job: '五大商社 プロジェクトリーダー', income: '年収1,400万クラス', emoji: '✈️', quote: '「次の赴任先、君と一緒に見に行きたいんだ」', reqHensachi: 65, reqStat: [1, 190], fatherRisk: 0.30, digest: ['結婚2年目：海外駐在で異文化ライフと豪華な人脈を満喫', '15年後：帰国後は都心の一等地へ。子どももバイリンガルに成長', '晩年：世界中を舞台に華やかで充実した人生を駆け抜ける'], endingId: 'end_high_spec', endingTitle: '都心ハイスペ共鳴婚', endingSummary: 'スケールが大きく刺激的な毎日を共に歩んだ、誰もが羨む勝ち組人生。', baseHappiness: 91 },
+          { id: 'f_ssr_trap', rank: 'SSR', name: '自称カリスマ実業家・レオ', job: '謎のサロン主宰・タワマン賃貸', income: 'ギラギラ・要注意', emoji: '🕶️', isTrap: true, quote: '「俺についてくれば億り人確定！あ、連帯保証人だけ頼める？」', reqHensachi: 60, reqStat: [0, 150], fatherRisk: 0.15, digest: ['結婚半年：事業の実態が謎＆借金発覚でスピード離婚', '3年後：修羅場を乗り越え本物の男を見抜く千里眼を開眼', '晩年：体験談がSNSで万バズし本を出版、痛快な逆転人生へ'], endingId: 'end_trap_chaos', endingTitle: '地雷踏み抜き波乱万丈エンド', endingSummary: '肩書きの派手さに飛びついて大事故。しかし転んでもタダでは起きなかった伝説人生。', baseHappiness: 64 },
+          { id: 'f_ssr_ceo', rank: 'SSR', name: '上場IT社長・ゆうせい', job: '急成長テック企業 代表取締役', income: '年収5,000万＋株', emoji: '💎', quote: '「隣に立ってくれるパートナーには、相応の魅力を求めるよ」', reqHensachi: 73, reqStat: [1, 250], fatherRisk: 0.36, digest: ['結婚1年目：タワマン最上階で夜景と保護猫に囲まれる優雅な日々', '10年後：夫婦で新規事業と旅行を楽しみSNSでも憧れの的に', '晩年：愛も財力も妥協ゼロで掴み取った完全勝利の人生'], endingId: 'end_elite_marriage', endingTitle: '完全勝利・エリート婚', endingSummary: '厳格な審査と親の壁を乗り越え、最高峰のパートナーと結ばれた大勝利人生。', baseHappiness: 96 },
+          { id: 'f_ur_oil', rank: 'UR', name: '【UR】中東の若き石油王・ラシード', job: '王族系エネルギー投資家', income: '資産・計測不能', emoji: '👑', quote: '「王家の厳格な父を納得させられたら、宮殿を丸ごと贈ろう」', reqHensachi: 81, reqStat: [1, 320], fatherRisk: 0.42, digest: ['結婚直後：ドバイの超豪華パレスで3日間ぶっ通しの世紀の挙式', '15年後：専用ジェットで日本とドバイを往復する規格外の暮らし', '晩年：伝説の玉の輿クイーンとして語り継がれる規格外エンド'], endingId: 'end_ur_legend', endingTitle: '【UR】石油王・究極玉の輿婚', endingSummary: 'すべての確率と王族の父をねじ伏せて究極の玉の輿を達成！伝説の人生。', baseHappiness: 99 }
+        ]
+      };
+
+      const ENDING_CATALOG = [
+        { id: 'end_local_warm', title: '地元ほっこり堅実婚', rank: 'N', emoji: '🌷', hint: 'Nランクの相手との勝負に勝って結婚する' },
+        { id: 'end_power_couple', title: '最強共働き安定婚', rank: 'R', emoji: '💼', hint: 'Rランクの相手と結婚する' },
+        { id: 'end_early_blitz', title: '電撃スピード早婚エンド', rank: 'SR', emoji: '⚡', hint: '25歳以下で電撃結婚を決める' },
+        { id: 'end_classmate', title: '同窓会・初恋成就婚', rank: 'SR', emoji: '🌸', hint: '同窓会レア演出で初恋の同級生と結婚する' },
+        { id: 'end_high_spec', title: '都心ハイスペ共鳴婚', rank: 'SR', emoji: '✨', hint: 'SRランクの相手と結婚する' },
+        { id: 'end_trap_chaos', title: '地雷踏み抜き波乱万丈エンド', rank: 'SSR', emoji: '💣', hint: '派手な訳ありSSR相手に飛びつく' },
+        { id: 'end_elite_marriage', title: '完全勝利・エリート婚', rank: 'SSR', emoji: '💎', hint: 'SSRランクの超エリートと結婚する' },
+        { id: 'end_ur_legend', title: '【UR】究極セレブ／玉の輿婚', rank: 'UR', emoji: '👑', hint: '高出玉でUR相手＆父親の壁を突破する' },
+        { id: 'end_miracle_freeze', title: '【裏UR】崖っぷち逆転婚', rank: 'UR', emoji: '🌈', hint: '45歳最終回転からフリーズ逆転を引く' },
+        { id: 'end_father_trauma', title: '親父の壁に阻まれし独身伝説', rank: 'EX', emoji: '👴', hint: '相手の父親に破談にされた末に45歳を迎える' },
+        { id: 'end_single_noble', title: '伝説の独身貴族・完全覚醒', rank: 'EX', emoji: '🥂', hint: '偏差値68+を保ったまま生涯独身を貫く' },
+        { id: 'end_single_retry', title: '高望み撃沈・生涯独身', rank: 'N', emoji: '💸', hint: 'フラれ続けるか見送り続けて45歳を迎える' }
+      ];
+
+      // ===== 3. WEB AUDIO SYNTH =====
+      class SoundEngine {
+        constructor() { this.ctx = null; this.muted = false; }
+        unlock() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        }
+        setMuted(m) { this.muted = m; }
+        tone(freq, dur, type = 'sine', vol = 0.14, delay = 0, freqEnd) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        vibrate(p) {
+          if (this.muted) return;
+          if (navigator.vibrate) { try { navigator.vibrate(p); } catch (_) {} }
+        }
+        playSpin(isFever) { this.tone(isFever ? 380 : 250, 0.07, 'triangle', 0.12, 0, isFever ? 780 : 500); }
+        playStop(i, hot) { const b = (hot ? 260 : 185) + i * 75; this.tone(b, 0.055, 'square', 0.1, 0, b * 0.72); }
+        playBad() {
+          this.tone(210, 0.14, 'sawtooth', 0.13, 0, 120);
+          this.tone(150, 0.18, 'triangle', 0.13, 0.09, 85);
+        }
+        playReject() {
+          this.tone(320, 0.18, 'sawtooth', 0.18, 0, 190);
+          this.tone(240, 0.24, 'sawtooth', 0.18, 0.16, 110);
+          this.tone(160, 0.35, 'triangle', 0.2, 0.34, 70);
+          this.vibrate([120, 60, 180]);
+        }
+        playFatherBoom() {
+          // Dramatic thunder / kabuki slam!
+          this.tone(110, 0.38, 'sawtooth', 0.26, 0, 42);
+          this.tone(220, 0.16, 'square', 0.22, 0.02, 75);
+          this.tone(85, 0.45, 'sine', 0.28, 0.08, 30);
+          this.vibrate([180, 50, 240]);
+        }
+        playSakibare() {
+          this.tone(1900, 0.16, 'sawtooth', 0.22, 0, 520);
+          this.tone(2450, 0.28, 'sine', 0.24, 0.02, 1300);
+          this.tone(940, 0.34, 'triangle', 0.18, 0.06, 2250);
+          this.vibrate([60, 30, 120]);
+        }
+        playFeverStart() {
+          this.tone(1250, 0.11, 'sawtooth', 0.2, 0, 2700);
+          this.tone(1500, 0.13, 'sawtooth', 0.2, 0.12, 3100);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, i) => {
+            this.tone(n, 0.16, 'square', 0.14, 0.25 + i * 0.065);
+          });
+          this.vibrate([80, 40, 80, 40, 180]);
+        }
+        playFeverHit(chain) {
+          const base = 580 + Math.min(chain, 14) * 70;
+          this.tone(base, 0.09, 'square', 0.15, 0, base * 1.45);
+          this.tone(base * 1.5, 0.14, 'triangle', 0.15, 0.06, base * 1.9);
+          this.vibrate(25);
+        }
+        playMash(step) { const f = 340 + Math.min(step, 18) * 60; this.tone(f, 0.06, 'sawtooth', 0.13, 0, f * 1.25); this.vibrate(14); }
+        playCharge(p) { const f = 220 + p * 920; this.tone(f, 0.06, 'triangle', 0.11, 0, f * 1.08); }
+        playFreeze() {
+          this.tone(135, 0.45, 'sawtooth', 0.24, 0, 30);
+          this.tone(85, 0.55, 'sine', 0.28, 0.05, 24);
+          this.vibrate([200, 100, 300]);
+        }
+        playRevival() {
+          this.tone(330, 0.11, 'sawtooth', 0.18, 0, 660);
+          this.tone(660, 0.14, 'square', 0.18, 0.11, 1320);
+          this.tone(1046.5, 0.32, 'triangle', 0.2, 0.24, 1567.98);
+          this.vibrate([50, 40, 180]);
+        }
+        playEnding(isHigh) {
+          const seq = isHigh ? [523.25, 659.25, 783.99, 1046.5, 1567.98] : [440, 392, 349.23, 329.63];
+          seq.forEach((n, i) => this.tone(n, 0.25, isHigh ? 'triangle' : 'sine', 0.16, i * 0.1));
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ===== 4. STORAGE =====
+      const STORAGE_KEY = 'konkatsu_slot_v3_save';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { unlocked: [], plays: 0, bestHensachi: 45.0, muted: false };
+          const d = JSON.parse(raw);
+          return {
+            unlocked: Array.isArray(d.unlocked) ? d.unlocked : [],
+            plays: Number(d.plays) || 0,
+            bestHensachi: Number(d.bestHensachi) || 45.0,
+            muted: Boolean(d.muted)
+          };
+        } catch (_) {
+          return { unlocked: [], plays: 0, bestHensachi: 45.0, muted: false };
+        }
+      }
+      function persistSave(s) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {}
+      }
+      let saveData = loadSave();
+      sound.setMuted(saveData.muted);
+
+      // ===== 5. STATE =====
+      const MAX_MAIN_SPINS = 44;
+      const TIMELINE_DOTS = 22;
+      const PROPOSAL_MILESTONES = [13, 22, 31, 39];
+
+      let state = {};
+      let mashTimer = null, mashCount = 0, mashResolve = null;
+      let holdRaf = null, holdStart = 0, holdActive = false, holdResolve = null, holdLastTick = 0;
+      let lastCardCanvas = null;
+
+      // ===== 6. DOM =====
+      const $ = (id) => document.getElementById(id);
+      const cabinet = $('cabinet');
+      const monitorFrame = $('monitorFrame');
+      const topRankChip = $('topRankChip');
+      const topTicker = $('topTicker');
+      const agePhaseLabel = $('agePhaseLabel');
+      const nextMilestone = $('nextMilestone');
+      const dotTrack = $('dotTrack');
+      const hensachiVal = $('hensachiVal');
+      const hensachiDelta = $('hensachiDelta');
+      const comboBadge = $('comboBadge');
+      const spinCounterVal = $('spinCounterVal');
+      const monVisual = $('monVisual');
+      const monTag = $('monTag');
+      const monTitle = $('monTitle');
+      const actionGaugeWrap = $('actionGaugeWrap');
+      const actionGaugeFill = $('actionGaugeFill');
+      const actionGaugeLabel = $('actionGaugeLabel');
+      const storyTurnLabel = $('storyTurnLabel');
+      const storyRemainLabel = $('storyRemainLabel');
+      const storyBody = $('storyBody');
+      const sideRankLabel = $('sideRankLabel');
+      const sideFailLabel = $('sideFailLabel');
+      const roundPushOuter = $('roundPushOuter');
+      const pushBtn = $('pushBtn');
+      const pushMainLabel = $('pushMainLabel');
+      const pushSubLabel = $('pushSubLabel');
+
+      const fullCutin = $('fullCutin');
+      const cutinEmoji = $('cutinEmoji');
+      const cutinTop = $('cutinTop');
+      const cutinMain = $('cutinMain');
+      const cutinSevens = $('cutinSevens');
+      const cutinSub = $('cutinSub');
+      const freezeOverlay = $('freezeOverlay');
+      const freezeText = $('freezeText');
+      const freezeSub = $('freezeSub');
+
+      const titleOverlay = $('titleOverlay');
+      const choiceOverlay = $('choiceOverlay');
+      const digestOverlay = $('digestOverlay');
+      const resultOverlay = $('resultOverlay');
+      const catalogOverlay = $('catalogOverlay');
+      const toastEl = $('toast');
+
+      const reelUnits = [$('reelUnit0'), $('reelUnit1'), $('reelUnit2')];
+      const reelDrums = [$('reelDrum0'), $('reelDrum1'), $('reelDrum2')];
+      const statVals = [$('statVal0'), $('statVal1'), $('statVal2')];
+      const statDeltas = [$('statDelta0'), $('statDelta1'), $('statDelta2')];
+      const statRanks = [$('statRank0'), $('statRank1'), $('statRank2')];
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function fireConfetti(big = false) {
+        if (typeof confetti !== 'function') return;
+        try {
+          confetti({
+            particleCount: big ? 110 : 45,
+            spread: big ? 95 : 62,
+            origin: { y: 0.52 },
+            colors: ['#00f0ff', '#ff2bd6', '#ffd700', '#22ff88', '#ffffff']
+          });
+        } catch (_) {}
+      }
+
+      function calcHensachi(stats) {
+        const sum = Math.max(0, stats[0]) + Math.max(0, stats[1]) + Math.max(0, stats[2]);
+        const val = 40.5 + Math.sqrt(sum) * 1.2;
+        return Math.min(99.9, Math.round(val * 10) / 10);
+      }
+
+      function getRankByHensachi(h) {
+        if (h >= 78) return { rank: 'UR', label: 'UR 伝説枠' };
+        if (h >= 70) return { rank: 'SSR', label: 'SSR エリート枠' };
+        if (h >= 61) return { rank: 'SR', label: 'SR ハイスペ枠' };
+        if (h >= 54) return { rank: 'R', label: 'R 安定枠' };
+        return { rank: 'N', label: 'N 堅実枠' };
+      }
+
+      function getStatGrade(v) {
+        if (v >= 400) return 'SS';
+        if (v >= 260) return 'S';
+        if (v >= 170) return 'A';
+        if (v >= 95) return 'B';
+        return 'C';
+      }
+
+      function getAgeFromMainSpin(s) {
+        if (s <= 1) return 18;
+        const progress = (s - 1) / (MAX_MAIN_SPINS - 1);
+        return Math.min(45, Math.floor(18 + progress * 27));
+      }
+
+      function getPhaseLabel(age) {
+        if (age <= 21) return '青春期';
+        if (age <= 29) return '20代モテ期';
+        if (age <= 39) return '30代勝負期';
+        return '40代崖っぷち';
+      }
+
+      // Compute realistic marriage success rate from player's stats vs partner requirements!
+      function calcSuccessRate(partner) {
+        if (state.pendingMiracle) return 100;
+        const h = calcHensachi(state.stats);
+        const [reqIdx, reqVal] = partner.reqStat;
+        const myStat = state.stats[reqIdx];
+
+        const hDiff = h - partner.reqHensachi;
+        const sRatio = myStat / reqVal;
+
+        // Base 72% when exactly meeting requirements; steep penalty if below!
+        let rate = 0.72 + hDiff * 0.042 + (sRatio - 1) * 0.32;
+        if (hDiff < -6) rate -= 0.14;
+        if (myStat < reqVal * 0.7) rate -= 0.12;
+
+        return Math.round(Math.max(8, Math.min(96, rate * 100)));
+      }
+
+      function setAura(aura) {
+        cabinet.classList.remove('aura-red', 'aura-gold', 'aura-rainbow', 'aura-dark');
+        monitorFrame.classList.remove('bg-blue', 'bg-green', 'bg-red', 'bg-gold', 'bg-tiger', 'bg-rainbow', 'bg-dark');
+        if (aura && aura !== 'white') {
+          monitorFrame.classList.add('bg-' + aura);
+          if (aura === 'red' || aura === 'gold' || aura === 'rainbow' || aura === 'dark') {
+            cabinet.classList.add('aura-' + aura);
+          }
+        }
+      }
+
+      function triggerShake(heavy = false) {
+        cabinet.classList.remove('shake-light', 'shake-heavy');
+        void cabinet.offsetWidth;
+        cabinet.classList.add(heavy ? 'shake-heavy' : 'shake-light');
+      }
+
+      async function playFullCutin({ emoji = '', top, main, sevens = '', sub, type = 'fever', duration = 1050, bigCoins = true }) {
+        fullCutin.className = 'full-cutin type-' + type;
+        cutinEmoji.textContent = emoji;
+        cutinEmoji.classList.toggle('show', Boolean(emoji));
+        cutinTop.textContent = top;
+        cutinMain.textContent = main;
+        cutinSevens.textContent = sevens;
+        cutinSevens.style.display = sevens ? 'block' : 'none';
+        cutinSub.textContent = sub;
+        void fullCutin.offsetWidth;
+        fullCutin.classList.add('active');
+        if (bigCoins) { spawnCoins(34, true); fireConfetti(true); }
+        triggerShake(true);
+        await sleep(duration);
+        fullCutin.classList.remove('active');
+      }
+
+      function initDotTrack() {
+        dotTrack.innerHTML = '';
+        for (let i = 0; i < TIMELINE_DOTS; i++) {
+          const d = document.createElement('span');
+          d.className = 't-dot';
+          const spinEq = (i + 1) * 2;
+          if (PROPOSAL_MILESTONES.some((m) => Math.abs(m - spinEq) <= 1)) d.classList.add('milestone');
+          dotTrack.appendChild(d);
+        }
+      }
+
+      function updateHUD(prevHensachi) {
+        const h = calcHensachi(state.stats);
+        const diff = prevHensachi !== undefined ? Math.round((h - prevHensachi) * 10) / 10 : 0;
+        const rInfo = getRankByHensachi(h);
+
+        hensachiVal.textContent = h.toFixed(1);
+        hensachiDelta.classList.toggle('neg', diff < 0);
+        hensachiDelta.textContent = diff > 0 ? '+' + diff.toFixed(1) : diff < 0 ? diff.toFixed(1) : '';
+
+        topRankChip.textContent = rInfo.rank;
+        sideRankLabel.textContent = rInfo.label;
+        sideFailLabel.textContent = state.rejectCount + ' / ' + state.fatherBlockCount;
+
+        const season = SEASONS[state.totalPushes % 4];
+        const phaseTxt = state.inFever ? 'FEVER延長戦!!' : getPhaseLabel(state.age);
+        agePhaseLabel.textContent = state.age + '歳・' + season + ' ' + phaseTxt;
+
+        const nextM = PROPOSAL_MILESTONES.find((m) => m > state.mainSpin);
+        nextMilestone.textContent = state.inFever
+          ? '継続率 ' + Math.round(state.feverContinueRate * 100) + '%!'
+          : nextM
+            ? '次: 勝負の節目(あと' + (nextM - state.mainSpin) + '回)'
+            : '最終決着カウントダウン!';
+
+        spinCounterVal.textContent = state.totalPushes + '回 / ' + (state.origin ? state.origin.short : '未抽選');
+
+        cabinet.classList.toggle('fever-mode', state.inFever);
+        roundPushOuter.classList.toggle('fever-ring', state.inFever);
+        comboBadge.classList.toggle('active', state.feverChain > 0);
+        if (state.feverChain > 0) comboBadge.textContent = state.feverChain + '連!!';
+
+        const dots = dotTrack.children;
+        const activeDot = Math.min(TIMELINE_DOTS - 1, Math.floor((state.mainSpin / MAX_MAIN_SPINS) * TIMELINE_DOTS));
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.remove('done', 'current', 'fever');
+          if (i < activeDot) {
+            dots[i].classList.add('done');
+            if (state.inFever) dots[i].classList.add('fever');
+          } else if (i === activeDot) {
+            dots[i].classList.add('current');
+          }
+        }
+
+        for (let i = 0; i < 3; i++) {
+          statVals[i].textContent = String(state.stats[i]);
+          const g = getStatGrade(state.stats[i]);
+          statRanks[i].textContent = g;
+          statRanks[i].className = 'rf-rank r-' + g;
+        }
+
+        const rem = Math.max(0, MAX_MAIN_SPINS - state.mainSpin);
+        storyRemainLabel.textContent = state.inFever ? 'FEVER ' + state.feverChain + '回転目' : '残り ' + rem + ' 回転';
+      }
+
+      function updateTitleStats() {
+        $('statCatalog').textContent = saveData.unlocked.length + ' / ' + ENDING_CATALOG.length;
+        $('statBestHensachi').textContent = saveData.bestHensachi.toFixed(1);
+        $('statPlays').textContent = saveData.plays + '回';
+        $('btnMute').textContent = saveData.muted ? '🔇OFF' : '🔊ON';
+        $('btnMute').classList.toggle('muted', saveData.muted);
+      }
+
+      function setButton(mode, main, sub) {
+        state.buttonMode = mode;
+        pushBtn.classList.remove('mode-mash', 'mode-hold');
+        pushBtn.disabled = mode === 'disabled';
+        if (mode === 'mash') pushBtn.classList.add('mode-mash');
+        if (mode === 'hold') pushBtn.classList.add('mode-hold');
+        pushMainLabel.textContent = main;
+        pushSubLabel.textContent = sub;
+      }
+
+      // ===== 7. 3-REEL ANIMATION =====
+      async function animateThreeReels(values, mode = 'normal') {
+        const isHot = mode === 'hot';
+        const isCold = mode === 'cold';
+        sound.playSpin(isHot);
+        const intervals = [];
+        for (let i = 0; i < 3; i++) {
+          reelUnits[i].classList.toggle('hot', isHot);
+          reelUnits[i].classList.toggle('cold', isCold);
+          reelDrums[i].className = 'reel-drum spinning';
+          const numEl = reelDrums[i].querySelector('.reel-num');
+          intervals[i] = setInterval(() => {
+            numEl.textContent = String(Math.floor(Math.random() * 24) + 1);
+          }, 42);
+        }
+
+        await sleep(105);
+        for (let i = 0; i < 3; i++) {
+          clearInterval(intervals[i]);
+          const val = values[i];
+          const numEl = reelDrums[i].querySelector('.reel-num');
+          numEl.textContent = typeof val === 'number' && val > 0 ? '+' + val : String(val);
+
+          let drumClass = 'reel-drum stopped';
+          let numClass = 'reel-num';
+          if (val === '7' || (typeof val === 'number' && val >= 28)) {
+            drumClass += ' val-rainbow'; numClass += ' tier-seven';
+          } else if (typeof val === 'number' && val < 0) {
+            drumClass += ' val-neg'; numClass += ' tier-neg';
+          } else if (typeof val === 'number' && val >= 18) {
+            drumClass += ' val-gold'; numClass += ' tier-gold';
+          } else if (typeof val === 'number' && val >= 12) {
+            drumClass += ' val-red'; numClass += ' tier-high';
+          } else if (typeof val === 'number' && val >= 8) {
+            numClass += ' tier-mid';
+          }
+
+          reelDrums[i].className = drumClass;
+          numEl.className = numClass;
+          sound.playStop(i, isHot || (typeof val === 'number' && val >= 12));
+          await sleep(60);
+        }
+      }
+
+      // ===== 8. MASH & HOLD =====
+      function runMashChallenge() {
+        return new Promise((resolve) => {
+          mashCount = 0; mashResolve = resolve;
+          const dur = 2300; const start = performance.now();
+          actionGaugeWrap.style.display = 'block';
+          actionGaugeFill.style.width = '0%';
+          actionGaugeLabel.textContent = '連打で出玉（全ステ）をブチ上げろ!!';
+          setButton('mash', '連打!!', '2.3秒');
+          clearInterval(mashTimer);
+          mashTimer = setInterval(() => {
+            const elapsed = performance.now() - start;
+            const rem = Math.max(0, (dur - elapsed) / 1000);
+            pushSubLabel.textContent = rem.toFixed(1) + '秒 / ' + mashCount + '打';
+            if (elapsed >= dur) {
+              clearInterval(mashTimer); mashTimer = null;
+              actionGaugeWrap.style.display = 'none';
+              mashResolve = null; resolve(mashCount);
+            }
+          }, 55);
+        });
+      }
+
+      function handleMashTap() {
+        if (!mashResolve) return;
+        mashCount += 1; state.totalPushes += 1;
+        sound.playMash(mashCount); triggerShake(false);
+        if (mashCount % 2 === 0) spawnCoins(3, true);
+        actionGaugeFill.style.width = Math.min(100, mashCount * 8) + '%';
+        const auras = ['blue', 'green', 'red', 'gold', 'rainbow'];
+        setAura(auras[Math.min(auras.length - 1, Math.floor(mashCount / 3))]);
+        actionGaugeLabel.textContent = mashCount + ' HIT!! 全ステ +' + (mashCount * 3);
+      }
+
+      function runHoldJudge() {
+        return new Promise((resolve) => {
+          holdResolve = resolve; holdActive = false;
+          actionGaugeWrap.style.display = 'block';
+          actionGaugeFill.style.width = '0%';
+          actionGaugeLabel.textContent = '丸ボタンを長押しで魂を込めろ!!';
+          setButton('hold', '長押し!', 'HOLD');
+        });
+      }
+
+      function startHold() {
+        if (state.buttonMode !== 'hold' || !holdResolve || holdActive) return;
+        holdActive = true; holdStart = performance.now(); holdLastTick = 0;
+        const step = (now) => {
+          if (!holdActive || !holdResolve) return;
+          const pct = Math.min(100, ((now - holdStart) / 900) * 100);
+          actionGaugeFill.style.width = pct + '%';
+          actionGaugeLabel.textContent = '魂チャージ中… ' + Math.round(pct) + '%';
+          if (now - holdLastTick > 90) { holdLastTick = now; sound.playCharge(pct / 100); triggerShake(pct > 60); }
+          if (pct >= 100) {
+            holdActive = false; cancelAnimationFrame(holdRaf);
+            actionGaugeWrap.style.display = 'none';
+            const r = holdResolve; holdResolve = null; r(true); return;
+          }
+          holdRaf = requestAnimationFrame(step);
+        };
+        holdRaf = requestAnimationFrame(step);
+      }
+
+      function endHold() {
+        if (!holdActive) return;
+        holdActive = false; cancelAnimationFrame(holdRaf);
+        actionGaugeFill.style.width = '0%';
+        actionGaugeLabel.textContent = '離さずに100%まで長押し!!';
+      }
+
+      // ===== 9. PARTNER PICKER (Includes "Out of your league" challengers!) =====
+      function pickPartnerForMilestone(forceClassmate = false, forceUR = false) {
+        const pool = PARTNERS[state.gender];
+        if (forceUR) return pool.find((p) => p.rank === 'UR') || pool[pool.length - 1];
+        if (forceClassmate) return pool.find((p) => p.isClassmate) || pool[2];
+
+        const order = ['N', 'R', 'SR', 'SSR', 'UR'];
+        const myRank = getRankByHensachi(calcHensachi(state.stats)).rank;
+        const myIdx = order.indexOf(myRank);
+
+        // 48% chance to encounter a partner 1-2 tiers ABOVE your current rank (high risk of getting rejected!)
+        let targetIdx = myIdx;
+        const roll = Math.random();
+        if (roll < 0.34) targetIdx = Math.min(order.length - 1, myIdx + 1);
+        else if (roll < 0.48) targetIdx = Math.min(order.length - 1, myIdx + 2);
+        else if (roll > 0.85 && myIdx > 0) targetIdx = myIdx - 1;
+
+        const targetRank = order[targetIdx];
+        const exact = pool.filter((p) => p.rank === targetRank);
+        if (exact.length > 0) return exact[Math.floor(Math.random() * exact.length)];
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // ===== 10. CORE SPIN LOOP =====
+      async function onPushSpin() {
+        if (state.busy || state.buttonMode !== 'spin') return;
+        state.busy = true;
+        sound.unlock();
+        const prevH = calcHensachi(state.stats);
+        state.totalPushes += 1;
+        setButton('disabled', '回転中', '...');
+
+        // 1st push: 18yo Origin Gacha
+        if (state.mainSpin === 0) {
+          const totalW = ORIGINS.reduce((s, o) => s + o.weight, 0);
+          let r = Math.random() * totalW;
+          let origin = ORIGINS[0];
+          for (const o of ORIGINS) { r -= o.weight; if (r <= 0) { origin = o; break; } }
+
+          state.mainSpin = 1; state.origin = origin; state.age = 18;
+          state.stats = [...origin.stats];
+
+          const isRich = origin.id === 'rich_family';
+          if (isRich) {
+            sound.playSakibare();
+            await playFullCutin({
+              top: '設 定 ６', main: '実家太い覚醒!!', sevens: '7 7 7',
+              sub: '初期経済力バグ!! 父親も黙る超高確スタート!!', type: 'fever', duration: 1100
+            });
+          }
+
+          await animateThreeReels(origin.stats, isRich ? 'hot' : 'normal');
+          setAura(origin.aura);
+          statDeltas.forEach((el, i) => { el.className = 'rf-delta'; el.textContent = '+' + origin.stats[i]; });
+          topTicker.textContent = '18歳進路確定: ' + origin.label;
+          monVisual.textContent = isRich ? '👑💎👑' : '🎓✨';
+          monTag.textContent = '18歳・進路ガチャ結果';
+          monTitle.textContent = origin.label;
+          storyTurnLabel.textContent = '18歳・スタート';
+          storyBody.textContent = origin.desc;
+          updateHUD(prevH);
+          spawnCoins(isRich ? 28 : 8, true);
+          state.busy = false;
+          setButton('spin', '回せ！', '婚活開始');
+          return;
+        }
+
+        // FEVER EXTENSION LOOP
+        if (state.inFever) {
+          state.feverChain += 1;
+          state.totalFeverChains += 1;
+          const mult = state.origin ? state.origin.mult : 1.0;
+          const gains = [
+            Math.round((10 + Math.floor(Math.random() * 16)) * mult),
+            Math.round((10 + Math.floor(Math.random() * 16)) * mult),
+            Math.round((10 + Math.floor(Math.random() * 16)) * mult)
+          ];
+
+          await animateThreeReels(gains, 'hot');
+          for (let i = 0; i < 3; i++) {
+            state.stats[i] += gains[i];
+            statDeltas[i].className = 'rf-delta';
+            statDeltas[i].textContent = '+' + gains[i];
+          }
+          sound.playFeverHit(state.feverChain);
+          spawnCoins(14, true);
+          triggerShake(state.feverChain >= 5);
+
+          if (state.feverChain === 5 || state.feverChain === 10) {
+            sound.playFeverStart();
+            await playFullCutin({
+              top: '超 超 超', main: state.feverChain + '連達成!!', sevens: '7 7 7',
+              sub: '出玉（婚活偏差値）爆伸び中!!', type: 'fever', duration: 920
+            });
+          }
+
+          const tpl = FEVER_SNIPPETS[Math.floor(Math.random() * FEVER_SNIPPETS.length)];
+          monVisual.textContent = tpl.visual;
+          monTag.textContent = '🔥 FEVER延長戦 ' + state.feverChain + '連目!!';
+          monTitle.textContent = tpl.title;
+          topTicker.textContent = 'FEVER ' + state.feverChain + '連達成!! 出玉急上昇!!';
+          storyTurnLabel.textContent = '延長戦 ' + state.feverChain + '回転目';
+          storyBody.textContent = tpl.body;
+          setAura(state.feverChain >= 6 ? 'rainbow' : 'gold');
+
+          const cont = Math.random() < state.feverContinueRate && state.feverChain < 12;
+          state.feverContinueRate = Math.max(0.42, state.feverContinueRate - 0.05);
+          updateHUD(prevH);
+
+          if (cont) {
+            state.busy = false;
+            setButton('spin', '回せ！', Math.round(state.feverContinueRate * 100) + '%で続行');
+          } else {
+            state.inFever = false;
+            const totalChain = state.feverChain;
+            state.feverChain = 0;
+            topTicker.textContent = 'FEVER終了（' + totalChain + '連達成！）通常ステージへ';
+            monTag.textContent = 'FEVER完走！';
+            monTitle.textContent = totalChain + '連で出玉大量獲得!!';
+            setAura('blue');
+            updateHUD(prevH);
+            state.busy = false;
+            setButton('spin', '回せ！', '通常へ');
+          }
+          return;
+        }
+
+        // NORMAL PROGRESSION
+        state.mainSpin += 1;
+        state.age = getAgeFromMainSpin(state.mainSpin);
+        const mult = state.origin ? state.origin.mult : 1.0;
+
+        // FINAL SPIN (45yo)
+        if (state.mainSpin >= MAX_MAIN_SPINS) {
+          const miracleRate = state.origin && state.origin.id === 'dreamer' ? 0.22 : 0.14;
+          if (Math.random() < miracleRate) {
+            sound.playFreeze();
+            freezeOverlay.classList.add('active');
+            freezeText.textContent = '⚡ BLACKOUT FREEZE ⚡';
+            freezeSub.textContent = '45歳・絶体絶命からの奇跡…!!';
+            await sleep(850);
+            freezeOverlay.classList.add('reveal');
+            sound.playFeverStart();
+            await sleep(950);
+            freezeOverlay.classList.remove('active', 'reveal');
+
+            await playFullCutin({
+              top: '奇 跡 降 臨', main: '大逆転UR!!', sevens: '7 7 7',
+              sub: '45歳最終回転ブラックアウト!!（確定100%!!）', type: 'fever', duration: 1100
+            });
+
+            state.stats[0] += 150; state.stats[1] += 150; state.stats[2] += 150;
+            const urPartner = pickPartnerForMilestone(false, true);
+            state.pendingPartner = urPartner;
+            state.pendingMiracle = true;
+            updateHUD(prevH);
+            openChoiceOverlay(urPartner, '🌈 ブラックアウト奇跡逆転（成婚確定!!）');
+            state.busy = false;
+            return;
+          }
+
+          await animateThreeReels([0, 0, 0], 'cold');
+          setAura(calcHensachi(state.stats) >= 68 ? 'gold' : 'dark');
+          updateHUD(prevH);
+          monVisual.textContent = '💸🌙';
+          monTag.textContent = '45歳・最終回転終了';
+          monTitle.textContent = '生涯独身ルート確定!!';
+          storyTurnLabel.textContent = '45歳・タイムアップ';
+          storyBody.textContent = '45歳を迎えた！果たしてどんな独身人生を送ったのか…';
+          await sleep(850);
+          state.busy = false;
+          startSingleEnding();
+          return;
+        }
+
+        // PROPOSAL MILESTONE (Spins 13, 22, 31, 39)
+        if (PROPOSAL_MILESTONES.includes(state.mainSpin)) {
+          const isClassmate = Math.random() < 0.22;
+          const partner = pickPartnerForMilestone(isClassmate, false);
+          const isBig = partner.rank === 'SSR' || partner.rank === 'UR' || isClassmate;
+
+          if (isBig) {
+            sound.playSakibare();
+            cabinet.classList.add('sakibare-flash');
+            await playFullCutin({
+              top: '先 バ レ', main: '勝負の出会い!!', sevens: '💍 💍 💍',
+              sub: partner.rank + 'ランク「' + partner.name + '」登場!!',
+              type: 'sakibare', duration: 850, bigCoins: false
+            });
+            cabinet.classList.remove('sakibare-flash');
+          }
+
+          await animateThreeReels([10, 12, 14], 'hot');
+          state.stats[0] += 10; state.stats[1] += 12; state.stats[2] += 14;
+          state.pendingPartner = partner;
+          state.pendingMiracle = false;
+          updateHUD(prevH);
+          openChoiceOverlay(
+            partner,
+            isClassmate ? '🌸 同窓会プレミア！初恋の同級生と勝負!!' : '💍 ' + state.age + '歳・プロポーズ勝負!!'
+          );
+          state.busy = false;
+          return;
+        }
+
+        const roll = Math.random();
+
+        // FEVER TRIGGER (~12%)
+        if (roll < 0.12) {
+          sound.playSakibare();
+          await sleep(140);
+          await animateThreeReels(['7', '7', '7'], 'hot');
+          sound.playFeverStart();
+          await playFullCutin({
+            top: '超 超 超', main: '大当たり!!', sevens: '7 7 7',
+            sub: '婚活FEVER延長戦 突入（76%継続）!!', type: 'fever', duration: 1050
+          });
+
+          state.inFever = true;
+          state.feverChain = 0;
+          state.feverContinueRate = state.origin && state.origin.id === 'dreamer' ? 0.82 : 0.76;
+          setAura('rainbow');
+          monVisual.textContent = '🔥🔥🔥';
+          monTag.textContent = 'FEVER RUSH 突入!!';
+          monTitle.textContent = 'ここで出玉を一気に稼ぎまくれ!!';
+          topTicker.textContent = '超・大当たり!! FEVER RUSH 突入!!';
+          storyTurnLabel.textContent = state.age + '歳・FEVER突入！';
+          storyBody.textContent = '7・7・7揃い!! 格上相手＆親父の壁を突破するための出玉を稼げ!!';
+          updateHUD(prevH);
+          state.busy = false;
+          setButton('spin', '回せ！', Math.round(state.feverContinueRate * 100) + '%で続行');
+          return;
+        }
+
+        // MASH CHALLENGE (~7%)
+        if (roll < 0.19) {
+          await animateThreeReels([10, 12, 10], 'hot');
+          setAura('red');
+          monVisual.textContent = '⚡🔥⚡';
+          monTag.textContent = '連打チャレンジ発生!!';
+          monTitle.textContent = '丸ボタン連打で出玉を稼げ!!';
+          storyTurnLabel.textContent = state.age + '歳・連打イベント';
+          storyBody.textContent = '婚活パーティーで一斉アピールタイム！連打しまくれ!!';
+          const hits = await runMashChallenge();
+          const gain = Math.round((12 + hits * 3) * mult);
+          state.stats[0] += gain; state.stats[1] += gain; state.stats[2] += gain;
+          statDeltas.forEach((el) => { el.className = 'rf-delta'; el.textContent = '+' + gain; });
+          sound.playFeverStart();
+          spawnCoins(20, true);
+          fireConfetti(hits >= 10);
+          monTitle.textContent = hits + '連打達成!! 全ステ +' + gain + '!!';
+          topTicker.textContent = '連打成功！全ステ +' + gain;
+          updateHUD(prevH);
+          state.busy = false;
+          setButton('spin', '回せ！', 'PUSH');
+          return;
+        }
+
+        // REALISTIC SETBACK / NEGATIVE SPIN (~30% of remaining normal spins!)
+        if (roll < 0.44) {
+          const bad = NORMAL_NEGATIVE[Math.floor(Math.random() * NORMAL_NEGATIVE.length)];
+          await animateThreeReels(bad.d, 'cold');
+          sound.playBad();
+          triggerShake(false);
+          for (let i = 0; i < 3; i++) {
+            state.stats[i] = Math.max(5, state.stats[i] + bad.d[i]);
+            statDeltas[i].className = 'rf-delta neg';
+            statDeltas[i].textContent = bad.d[i] < 0 ? String(bad.d[i]) : '±0';
+          }
+          setAura('dark');
+          monVisual.textContent = bad.visual;
+          monTag.textContent = state.age + '歳・婚活の洗礼…';
+          monTitle.textContent = bad.title;
+          topTicker.textContent = '痛恨！' + bad.title;
+          storyTurnLabel.textContent = state.age + '歳・' + state.mainSpin + '回転目（試練）';
+          storyBody.textContent = bad.body;
+          updateHUD(prevH);
+          state.busy = false;
+          setButton('spin', '回せ！', '巻き返せ');
+          return;
+        }
+
+        // NORMAL POSITIVE SPIN
+        const pool = NORMAL_POSITIVE.filter((e) => !e.gender || e.gender === state.gender);
+        const ev = pool[Math.floor(Math.random() * pool.length)];
+        const gains = ev.d.map((base) => Math.max(2, Math.round((base + Math.floor(Math.random() * 5) - 2) * mult)));
+
+        await animateThreeReels(gains, gains.some((v) => v >= 15) ? 'hot' : 'normal');
+        for (let i = 0; i < 3; i++) {
+          state.stats[i] += gains[i];
+          statDeltas[i].className = 'rf-delta';
+          statDeltas[i].textContent = '+' + gains[i];
+        }
+
+        if (gains.reduce((a, b) => a + b, 0) >= 28) {
+          spawnCoins(8, true); setAura('green');
+        } else {
+          setAura('blue');
+        }
+
+        monVisual.textContent = ev.visual;
+        monTag.textContent = state.age + '歳・' + ev.tag;
+        monTitle.textContent = ev.title;
+        topTicker.textContent = state.age + '歳: ' + ev.title;
+        storyTurnLabel.textContent = state.age + '歳・' + state.mainSpin + '回転目';
+        storyBody.textContent = ev.body;
+        updateHUD(prevH);
+        state.busy = false;
+        setButton('spin', '回せ！', 'PUSH');
+      }
+
+      // ===== 11. PROPOSAL JUDGMENT (STAT CHECK + FATHER CUT-IN!) =====
+      function openChoiceOverlay(partner, headerText) {
+        const rate = calcSuccessRate(partner);
+        const h = calcHensachi(state.stats);
+        const [reqIdx, reqVal] = partner.reqStat;
+        const hMet = h >= partner.reqHensachi;
+        const sMet = state.stats[reqIdx] >= reqVal;
+
+        $('choiceHeaderPill').textContent = headerText;
+        $('partnerRankPill').textContent = 'RANK ' + partner.rank + (partner.isTrap ? '（要注意!?）' : '');
+        $('partnerAvatar').textContent = partner.emoji;
+        $('partnerName').textContent = partner.name;
+        $('partnerMeta').textContent = partner.job + ' / ' + partner.income;
+        $('partnerQuote').textContent = partner.quote;
+
+        const rateEl = $('oddsRateVal');
+        rateEl.textContent = rate + '%';
+        rateEl.className = 'odds-rate ' + (rate >= 70 ? 'high' : rate >= 40 ? 'mid' : 'low');
+
+        const hBadge = $('reqHensachiBadge');
+        hBadge.textContent = '目標偏差値 ' + partner.reqHensachi.toFixed(1) + (hMet ? ' ✓' : ' (不足)');
+        hBadge.className = 'req-badge ' + (hMet ? 'met' : 'unmet');
+
+        const sBadge = $('reqStatBadge');
+        sBadge.textContent = STAT_NAMES[reqIdx] + ' ' + reqVal + '+' + (sMet ? ' ✓' : ' (現在' + state.stats[reqIdx] + ')');
+        sBadge.className = 'req-badge ' + (sMet ? 'met' : 'unmet');
+
+        const rem = Math.max(0, MAX_MAIN_SPINS - state.mainSpin);
+        $('choiceRiskNote').textContent =
+          '残り ' + rem + ' 回転。' + (rate < 45 ? '⚠️ 格上すぎる！出玉不足でフラれる危険大！' : '成功すれば結婚！ただし父親乱入に注意…');
+        choiceOverlay.classList.remove('hidden');
+      }
+
+      async function resolveProposalAttempt() {
+        const partner = state.pendingPartner;
+        if (!partner) return;
+        const prevH = calcHensachi(state.stats);
+        choiceOverlay.classList.add('hidden');
+        state.busy = true;
+
+        // Dramatic hold judge before result!
+        if (!state.pendingMiracle) {
+          setAura('gold');
+          monVisual.textContent = '💍💓💍';
+          monTag.textContent = 'プロポーズ最終ジャッジ!!';
+          monTitle.textContent = partner.name + 'へ想いを伝えろ!!';
+          storyBody.textContent = '丸ボタンを長押ししてプロポーズの返事を聞け!!';
+          await runHoldJudge();
+        }
+
+        const rate = calcSuccessRate(partner);
+        const statPassed = Math.random() * 100 < rate;
+
+        // CASE A: REJECTED DUE TO INSUFFICIENT STATS!
+        if (!statPassed) {
+          state.rejectCount += 1;
+          state.pendingPartner = null;
+          sound.playReject();
+          await playFullCutin({
+            emoji: '💔',
+            top: '撃 沈',
+            main: 'フラれた…!!',
+            sevens: '',
+            sub: '「ごめんなさい…私の理想とは少し違いました（ステータス不足）」',
+            type: 'reject',
+            duration: 1500,
+            bigCoins: false
+          });
+
+          // Mild emotional damage + grit
+          state.stats[1] = Math.max(10, state.stats[1] - 8);
+          setAura('dark');
+          monVisual.textContent = '💔☔';
+          monTag.textContent = 'プロポーズ失敗…';
+          monTitle.textContent = '格上の壁は高かった…出玉を稼ぎ直せ！';
+          topTicker.textContent = '撃沈！' + partner.name + 'にフラれた（累計' + state.rejectCount + '敗）';
+          storyTurnLabel.textContent = state.age + '歳・失恋';
+          storyBody.textContent = '「スペックが足りなかった…」悔しさを胸に、再び婚活戦線へ戻る！';
+          updateHUD(prevH);
+          state.busy = false;
+          setButton('spin', '回せ！', 'リベンジ');
+          return;
+        }
+
+        // CASE B: PARTNER SAYS YES... BUT FATHER CUT-IN CHECK!!
+        // Higher risk if player's economy stat is low or partner is high rank (never on miracle freeze)
+        let fatherChance = state.pendingMiracle ? 0 : partner.fatherRisk;
+        if (state.stats[0] < partner.reqStat[1] * 0.9) fatherChance += 0.14;
+        if (state.origin && state.origin.id === 'rich_family') fatherChance *= 0.45;
+
+        if (Math.random() < fatherChance) {
+          // Brief fake-out joy!
+          sound.playFeverHit(2);
+          monVisual.textContent = '💍✨';
+          monTag.textContent = '返事は…OK!!';
+          monTitle.textContent = '「はい、喜んで！」…と思ったら!?';
+          storyBody.textContent = '結婚挨拶のため相手の実家へ！ところがリビングの扉が開いた瞬間…!!';
+          await sleep(850);
+
+          // FATHER CUT-IN!!
+          sound.playFatherBoom();
+          const fatherLine = FATHER_LINES[Math.floor(Math.random() * FATHER_LINES.length)];
+          await playFullCutin({
+            emoji: '👴💢',
+            top: '親 父 乱 入',
+            main: '結婚は認めん!!',
+            sevens: '⚡ 破 談 ⚡',
+            sub: fatherLine,
+            type: 'father',
+            duration: 1750,
+            bigCoins: false
+          });
+
+          // 28% chance of dramatic Tiger-pattern Revival ("Dad, stop! I choose them!")
+          if (Math.random() < 0.28) {
+            sound.playRevival();
+            await playFullCutin({
+              emoji: '🐯💍',
+              top: '愛 の 復 活',
+              main: 'お父さんやめて!!',
+              sevens: '7 7 7',
+              sub: partner.name + 'が父親を押し切り大逆転ゴールイン!!',
+              type: 'tiger',
+              duration: 1350,
+              bigCoins: true
+            });
+            state.busy = false;
+            playDigestThenResult(buildMarriageEnding(true));
+            return;
+          }
+
+          // Blocked by father -> Forced back to slot!
+          state.fatherBlockCount += 1;
+          state.pendingPartner = null;
+          // Out of frustration, player vows to raise Economy +18!
+          state.stats[0] += 18;
+          statDeltas[0].className = 'rf-delta';
+          statDeltas[0].textContent = '+18';
+          setAura('red');
+          monVisual.textContent = '👴🔥💢';
+          monTag.textContent = '相手の父親により強制破談!!';
+          monTitle.textContent = '「次は親父も黙る出玉を稼いでやる!!」';
+          topTicker.textContent = '衝撃！相手の父親カットインで破談（経済力+18覚醒）';
+          storyTurnLabel.textContent = state.age + '歳・親の壁で破談';
+          storyBody.textContent = '相手の父親に門前払いされた！悔しさで仕事に火がつき経済力+18！婚活続行！';
+          updateHUD(prevH);
+          state.busy = false;
+          setButton('spin', '回せ！', '見返せ！');
+          return;
+        }
+
+        // CASE C: CLEAN MARRIAGE VICTORY!
+        sound.playFeverStart();
+        await playFullCutin({
+          emoji: '💍🎉',
+          top: '成 婚 確 定',
+          main: 'プロポーズ成功!!',
+          sevens: '7 7 7',
+          sub: partner.name + 'とゴールイン!!',
+          type: 'fever',
+          duration: 1150,
+          bigCoins: true
+        });
+        state.busy = false;
+        playDigestThenResult(buildMarriageEnding(false));
+      }
+
+      // ===== 12. ENDINGS, DIGEST, SHARE =====
+      function buildMarriageEnding(beatFather) {
+        const p = state.pendingPartner;
+        const h = calcHensachi(state.stats);
+        const isMiracle = state.pendingMiracle;
+        const isEarly = !isMiracle && !p.isClassmate && !p.isTrap && state.age <= 25;
+
+        let endingId = p.endingId;
+        let title = p.endingTitle;
+        let summary = p.endingSummary;
+        let rank = p.rank;
+
+        if (isMiracle) {
+          endingId = 'end_miracle_freeze';
+          title = '【裏UR】崖っぷちブラックアウト逆転婚';
+          summary = '45歳・絶体絶命の最終回転でまさかのブラックアウト！奇跡の大逆転で頂点へ。';
+          rank = 'UR';
+        } else if (isEarly) {
+          endingId = 'end_early_blitz';
+          title = '電撃スピード早婚エンド';
+          summary = '20代前半の勢いと出玉で電撃ゴールイン！若さを味方に最高の家族を築いた人生。';
+          rank = 'SR';
+        }
+
+        if (beatFather) {
+          summary = '相手の父親の猛反対を愛の復活演出で押し切ってゴールイン！' + summary;
+        }
+
+        const happiness = Math.min(99, p.baseHappiness + (isMiracle ? 5 : 0) + (beatFather ? 4 : 0));
+        const originShort = state.origin ? state.origin.short : '18歳';
+        const failNote =
+          state.rejectCount + state.fatherBlockCount > 0
+            ? state.rejectCount + '回フラれ・親父破談' + state.fatherBlockCount + '回を乗り越え、'
+            : '';
+
+        const shareText =
+          '【婚活スロット】' + originShort + '18歳→偏差値' + h.toFixed(1) + '！' +
+          failNote + state.age + '歳で「' + p.name + '」と結婚！称号：『' + title + '』（幸福度' + happiness + '%） #婚活スロット';
+
+        return {
+          endingId, title, rank, partnerName: p.name, partnerEmoji: p.emoji,
+          married: true, marriedAge: state.age, originLabel: originShort,
+          finalHensachi: h, totalPushes: state.totalPushes, happiness,
+          rejectCount: state.rejectCount, fatherBlockCount: state.fatherBlockCount,
+          digestSteps: [
+            state.age + '歳：' + (beatFather ? '父親の猛反対を突破し、' : '') + p.name + 'とゴールイン!!',
+            ...p.digest
+          ],
+          summary, shareText
+        };
+      }
+
+      function startSingleEnding() {
+        const h = calcHensachi(state.stats);
+        const originShort = state.origin ? state.origin.short : '18歳';
+        const isFatherTrauma = state.fatherBlockCount > 0 && h < 68;
+        const isNoble = h >= 68;
+
+        let endingId = 'end_single_retry';
+        let title = '高望み撃沈・生涯独身';
+        let rank = 'N';
+        let partnerEmoji = '💸';
+        let partnerName = '理想の幻影（未発見）';
+        let happiness = 56;
+        let digestSteps = [
+          '45歳：格上にフラれ続け、気づけば終電を逃す',
+          '55歳：同級生の結婚式写真を眺めながらプレミアム焼酎を嗜む',
+          '晩年：猫とゲームに囲まれ、それはそれで悪くない余生'
+        ];
+        let summary = '出玉不足でフラれ続けた末の生涯独身！次はFEVERで偏差値を稼いでリベンジだ！';
+
+        if (isFatherTrauma) {
+          endingId = 'end_father_trauma';
+          title = '親父の壁に阻まれし独身伝説';
+          rank = 'EX';
+          partnerEmoji = '👴';
+          partnerName = '相手の頑固親父の記憶';
+          happiness = 72;
+          digestSteps = [
+            '45歳：あの時の「帰れ!!」がトラウマになり婚活引退を宣言',
+            '55歳：逆に自分が近所で一番頼られる頑固親父ポジションに就任',
+            '晩年：破談エピソードを酒の肴に爆笑しながら生きた痛快人生'
+          ];
+          summary = 'せっかく相思相愛だったのに相手の父親カットインで破談！その衝撃をネタに生き抜いたEXエンド。';
+        } else if (isNoble) {
+          endingId = 'end_single_noble';
+          title = '伝説の独身貴族・完全覚醒';
+          rank = 'EX';
+          partnerEmoji = '🥂';
+          partnerName = '自由と推しとマイペースな自分';
+          happiness = 88;
+          digestSteps = [
+            '45歳：迷いを断ち切り全出玉を自分自身へ投資',
+            '55歳：推し活・海外旅行・美食を謳歌する最強の趣味人に',
+            '晩年：「最高に自由な人生だったな」と笑顔で締める伝説の独身貴族'
+          ];
+          summary = '高スペックのまま誰にも染まらず45歳へ！自由と推し活を極めた無敵の独身人生。';
+        }
+
+        const shareText =
+          '【婚活スロット】' + originShort + '18歳→偏差値' + h.toFixed(1) + '（' + state.rejectCount + '回撃沈・親父破談' + state.fatherBlockCount + '回）で45歳へ！称号：『' +
+          title + '』（幸福度' + happiness + '%） #婚活スロット';
+
+        playDigestThenResult({
+          endingId, title, rank, partnerName, partnerEmoji,
+          married: false, marriedAge: null, originLabel: originShort,
+          finalHensachi: h, totalPushes: state.totalPushes, happiness,
+          rejectCount: state.rejectCount, fatherBlockCount: state.fatherBlockCount,
+          digestSteps, summary, shareText
+        });
+      }
+
+      async function playDigestThenResult(ending) {
+        state.ending = ending;
+        choiceOverlay.classList.add('hidden');
+        digestOverlay.classList.remove('hidden');
+        $('digestTitle').textContent = ending.partnerEmoji + ' ' + ending.title;
+        const listEl = $('digestList');
+        listEl.innerHTML = '';
+
+        sound.playEnding(ending.happiness >= 85);
+        if (ending.happiness >= 85) { spawnCoins(30, true); fireConfetti(true); }
+
+        for (let i = 0; i < ending.digestSteps.length; i++) {
+          const item = document.createElement('div');
+          item.className = 'digest-item';
+          item.textContent = ending.digestSteps[i];
+          listEl.appendChild(item);
+          await sleep(70);
+          item.classList.add('visible');
+          await sleep(720);
+        }
+        await sleep(480);
+        digestOverlay.classList.add('hidden');
+        showResult(ending);
+      }
+
+      function renderShareCard(ending) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200; canvas.height = 630;
+        const ctx = canvas.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+        bg.addColorStop(0, '#09071a'); bg.addColorStop(0.5, '#220f47'); bg.addColorStop(1, '#09071a');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630);
+
+        const border = ctx.createLinearGradient(0, 0, 1200, 630);
+        border.addColorStop(0, '#00f0ff'); border.addColorStop(0.5, '#ff2bd6'); border.addColorStop(1, '#ffd700');
+        ctx.strokeStyle = border; ctx.lineWidth = 12; ctx.strokeRect(20, 20, 1160, 590);
+
+        ctx.fillStyle = '#ffd700'; ctx.font = '900 30px sans-serif';
+        ctx.fillText('婚活スロット RESULT CARD', 64, 84);
+
+        ctx.fillStyle = ending.rank === 'UR' ? '#ff2bd6' : ending.rank === 'SSR' ? '#f59e0b' : '#38bdf8';
+        ctx.fillRect(936, 42, 200, 58);
+        ctx.fillStyle = '#060612'; ctx.font = '900 32px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('RANK ' + ending.rank, 1036, 82); ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 46px sans-serif';
+        ctx.fillText(ending.partnerEmoji + ' ' + ending.title, 64, 170);
+
+        ctx.fillStyle = '#7dd3fc'; ctx.font = '700 28px sans-serif';
+        ctx.fillText(
+          ending.married
+            ? ending.originLabel + '18歳 → ' + ending.marriedAge + '歳で結婚：' + ending.partnerName
+            : ending.originLabel + '18歳 → 45歳 生涯独身ルート',
+          64, 228
+        );
+
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(64, 260, 1072, 160);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '600 28px sans-serif';
+        let line = '', y = 312;
+        for (const ch of ending.summary) {
+          if (ctx.measureText(line + ch).width > 1010 && line.length > 0) {
+            ctx.fillText(line, 92, y); line = ch; y += 42;
+          } else { line += ch; }
+        }
+        if (line) ctx.fillText(line, 92, y);
+
+        const kpis = [
+          { l: '生涯幸福度', v: ending.happiness + '%', c: '#ff2bd6' },
+          { l: '最終婚活偏差値', v: ending.finalHensachi.toFixed(1), c: '#00f0ff' },
+          { l: '撃沈 / 親父破談', v: ending.rejectCount + ' / ' + ending.fatherBlockCount, c: '#ffd700' }
+        ];
+        kpis.forEach((k, i) => {
+          const x = 64 + i * 366;
+          ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, 452, 340, 120);
+          ctx.strokeStyle = k.c; ctx.lineWidth = 3; ctx.strokeRect(x, 452, 340, 120);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '700 22px sans-serif'; ctx.fillText(k.l, x + 22, 490);
+          ctx.fillStyle = k.c; ctx.font = '900 44px sans-serif'; ctx.fillText(k.v, x + 22, 548);
+        });
+        return canvas;
+      }
+
+      function showResult(ending) {
+        if (!saveData.unlocked.includes(ending.endingId)) saveData.unlocked.push(ending.endingId);
+        saveData.plays += 1;
+        saveData.bestHensachi = Math.max(saveData.bestHensachi, ending.finalHensachi);
+        persistSave(saveData);
+        updateTitleStats();
+
+        $('resRankBadge').textContent = 'RANK ' + ending.rank;
+        $('resTitle').textContent = ending.partnerEmoji + ' ' + ending.title;
+        $('resSubLine').textContent = ending.married
+          ? ending.originLabel + '18歳 → ' + ending.marriedAge + '歳で結婚（' + ending.partnerName + '）'
+          : ending.originLabel + '18歳 → 45歳 生涯独身ルート';
+        $('resSummary').textContent = ending.summary;
+        $('resHappiness').textContent = ending.happiness + '%';
+        $('resHensachi').textContent = ending.finalHensachi.toFixed(1);
+        $('resFails').textContent = ending.rejectCount + ' / ' + ending.fatherBlockCount;
+
+        const wrap = $('sharePreviewWrap');
+        wrap.innerHTML = '';
+        lastCardCanvas = renderShareCard(ending);
+        wrap.appendChild(lastCardCanvas);
+        resultOverlay.classList.remove('hidden');
+      }
+
+      function renderCatalog() {
+        $('catalogProgress').textContent = '解放済み: ' + saveData.unlocked.length + ' / ' + ENDING_CATALOG.length;
+        const grid = $('catalogGrid');
+        grid.innerHTML = '';
+        ENDING_CATALOG.forEach((entry) => {
+          const unlocked = saveData.unlocked.includes(entry.id);
+          const div = document.createElement('div');
+          div.className = 'catalog-item' + (unlocked ? ' unlocked' : '');
+          div.innerHTML =
+            '<div class="catalog-emoji">' + (unlocked ? entry.emoji : '🔒') + '</div>' +
+            '<div class="catalog-info">' +
+              '<div class="catalog-title">' + (unlocked ? '[' + entry.rank + '] ' + entry.title : '???（未解放）') + '</div>' +
+              '<div class="catalog-hint">' + (unlocked ? '解放済み！' : 'ヒント: ' + entry.hint) + '</div>' +
+            '</div>';
+          grid.appendChild(div);
+        });
+      }
+
+      function resetGame() {
+        const gender = state.gender || 'male';
+        state = {
+          gender, origin: null, age: 18, mainSpin: 0, totalPushes: 0,
+          stats: [30, 30, 30], inFever: false, feverChain: 0, totalFeverChains: 0,
+          feverContinueRate: 0.76, passCount: 0, rejectCount: 0, fatherBlockCount: 0,
+          pendingPartner: null, pendingMiracle: false, ending: null, busy: false, buttonMode: 'spin'
+        };
+        initDotTrack();
+        setAura('white');
+        cabinet.classList.remove('fever-mode');
+        statDeltas.forEach((el) => { el.textContent = ''; el.className = 'rf-delta'; });
+        reelDrums.forEach((d) => {
+          d.className = 'reel-drum';
+          const n = d.querySelector('.reel-num');
+          n.className = 'reel-num'; n.textContent = '7';
+        });
+        reelUnits.forEach((u) => u.classList.remove('hot', 'cold'));
+        actionGaugeWrap.style.display = 'none';
+        topTicker.textContent = '18歳・進路ガチャ待機中';
+        monVisual.textContent = '🎰✨';
+        monTag.textContent = '18歳・進路ガチャ';
+        monTitle.textContent = '丸ボタンを押して18歳を回せ！';
+        storyTurnLabel.textContent = '18歳・進路抽選';
+        storyBody.textContent = '高校卒業！まずは1回転目で進路を抽選！出玉を稼いで格上と親父の壁をブチ抜け！';
+        updateHUD();
+        setButton('spin', '回せ！', 'PUSH');
+        titleOverlay.classList.add('hidden');
+        choiceOverlay.classList.add('hidden');
+        digestOverlay.classList.add('hidden');
+        resultOverlay.classList.add('hidden');
+      }
+
+      // ===== 13. EVENTS =====
+      $('pickMale').addEventListener('click', () => {
+        state.gender = 'male'; $('pickMale').classList.add('selected'); $('pickFemale').classList.remove('selected');
+      });
+      $('pickFemale').addEventListener('click', () => {
+        state.gender = 'female'; $('pickFemale').classList.add('selected'); $('pickMale').classList.remove('selected');
+      });
+      $('btnStartGame').addEventListener('click', () => { sound.unlock(); sound.playSpin(false); resetGame(); });
+      $('btnMute').addEventListener('click', () => {
+        saveData.muted = !saveData.muted; sound.setMuted(saveData.muted); persistSave(saveData); updateTitleStats();
+      });
+      $('btnCatalog').addEventListener('click', () => { renderCatalog(); catalogOverlay.classList.remove('hidden'); });
+      $('btnCloseCatalog').addEventListener('click', () => catalogOverlay.classList.add('hidden'));
+
+      pushBtn.addEventListener('click', () => {
+        if (state.buttonMode === 'spin') onPushSpin();
+        else if (state.buttonMode === 'mash') handleMashTap();
+      });
+      pushBtn.addEventListener('pointerdown', (e) => {
+        if (state.buttonMode === 'hold') { e.preventDefault(); startHold(); }
+      });
+      window.addEventListener('pointerup', endHold);
+      window.addEventListener('pointercancel', endHold);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space' && e.code !== 'Enter') return;
+        if (!titleOverlay.classList.contains('hidden') || !choiceOverlay.classList.contains('hidden') || !resultOverlay.classList.contains('hidden') || !catalogOverlay.classList.contains('hidden')) return;
+        e.preventDefault();
+        if (state.buttonMode === 'spin' && !e.repeat) onPushSpin();
+        else if (state.buttonMode === 'mash' && !e.repeat) handleMashTap();
+        else if (state.buttonMode === 'hold' && !e.repeat) startHold();
+      });
+      window.addEventListener('keyup', (e) => {
+        if ((e.code === 'Space' || e.code === 'Enter') && state.buttonMode === 'hold') endHold();
+      });
+
+      $('btnMarry').addEventListener('click', () => { resolveProposalAttempt(); });
+
+      $('btnPass').addEventListener('click', () => {
+        const prevH = calcHensachi(state.stats);
+        state.passCount += 1; state.pendingPartner = null; state.pendingMiracle = false;
+        state.stats[0] += 12; state.stats[1] += 12; state.stats[2] += 12;
+        statDeltas.forEach((el) => { el.className = 'rf-delta'; el.textContent = '+12'; });
+        sound.playFeverHit(2);
+        choiceOverlay.classList.add('hidden');
+        setAura('blue');
+        monVisual.textContent = '🔥😤🔥';
+        monTag.textContent = '見送って出玉稼ぎ続行!!';
+        monTitle.textContent = '今は見送った！全ステ+12！';
+        storyBody.textContent = 'もっと出玉（ステータス）を積んでから本命に挑め！';
+        updateHUD(prevH);
+        setButton('spin', '回せ！', '出玉稼ぎ');
+      });
+
+      $('btnShareX').addEventListener('click', () => {
+        if (!state.ending) return;
+        window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(state.ending.shareText), '_blank', 'noopener,noreferrer');
+      });
+      $('btnSaveCard').addEventListener('click', () => {
+        if (!lastCardCanvas) return;
+        const link = document.createElement('a');
+        link.download = 'konkatsu-slot-result.png';
+        link.href = lastCardCanvas.toDataURL('image/png');
+        link.click();
+        showToast('結果カード画像を保存しました！');
+      });
+      $('btnCopyText').addEventListener('click', async () => {
+        if (!state.ending) return;
+        try {
+          await navigator.clipboard.writeText(state.ending.shareText);
+          showToast('X投稿文言をコピーしました！');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = state.ending.shareText; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast('X投稿文言をコピーしました！');
+        }
+      });
+      $('btnRetry').addEventListener('click', () => {
+        resultOverlay.classList.add('hidden');
+        titleOverlay.classList.remove('hidden');
+        updateTitleStats();
+      });
+
+      state = {
+        gender: 'male', origin: null, age: 18, mainSpin: 0, totalPushes: 0,
+        stats: [30, 30, 30], inFever: false, feverChain: 0, totalFeverChains: 0,
+        feverContinueRate: 0.76, passCount: 0, rejectCount: 0, fatherBlockCount: 0,
+        pendingPartner: null, pendingMiracle: false, ending: null, busy: false, buttonMode: 'spin'
+      };
+      initDotTrack();
+      updateTitleStats();
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>
