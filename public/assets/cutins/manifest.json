@@ -1,0 +1,54 @@
+{
+  "style": "A+D",
+  "resolution": "960x540",
+  "items": [
+    {
+      "id": "hero_male_blue",
+      "path": "assets/cutins/hero_male_blue.svg",
+      "label": "男性主人公（期待度：青／水色ストライプネクタイ）",
+      "category": "hero_male",
+      "tier": "blue",
+      "webp_bytes": 99110
+    },
+    {
+      "id": "hero_male_gold_tiger",
+      "path": "assets/cutins/hero_male_gold_tiger.svg",
+      "label": "男性主人公（期待度：金／虎柄ネクタイ）",
+      "category": "hero_male",
+      "tier": "gold_tiger",
+      "webp_bytes": 86692
+    },
+    {
+      "id": "hero_male_rainbow",
+      "path": "assets/cutins/hero_male_rainbow.svg",
+      "label": "男性主人公（期待度：レインボー／虹色ネクタイ）",
+      "category": "hero_male",
+      "tier": "rainbow",
+      "webp_bytes": 100034
+    },
+    {
+      "id": "hero_female_rainbow",
+      "path": "assets/cutins/hero_female_rainbow.svg",
+      "label": "女性主人公（期待度：レインボー／虹色スカーフ）",
+      "category": "hero_female",
+      "tier": "rainbow",
+      "webp_bytes": 120672
+    },
+    {
+      "id": "cutin_father_red_tiger",
+      "path": "assets/cutins/cutin_father_red_tiger.svg",
+      "label": "相手の父親乱入カットイン（赤炎／虎柄ネクタイ）",
+      "category": "cutin_father",
+      "tier": "red_tiger",
+      "webp_bytes": 105408
+    },
+    {
+      "id": "cutin_shuraba_phone",
+      "path": "assets/cutins/cutin_shuraba_phone.svg",
+      "label": "浮気バレ修羅場カットイン（赤紫雷／スマホ通知）",
+      "category": "cutin_shuraba",
+      "tier": "shuraba",
+      "webp_bytes": 91232
+    }
+  ]
+}
