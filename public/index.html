@@ -1559,11 +1559,317 @@ html, body {
   border: 1px solid #d91cff;
 }
 
+/* === v3.3 SANKYO-STYLE RAINBOW & 777 BRAIN-JUICE FX === */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 48;
+  pointer-events: none;
+}
+
+#fx-flash.rainbow {
+  background: conic-gradient(from 0deg at 50% 50%, #ff0055, #ff9900, #ffee00, #00ff88, #00f0ff, #7700ff, #ff00cc, #ff0055);
+  mix-blend-mode: screen;
+  animation: rainbowFlashAnim 0.72s ease-out;
+}
+#fx-flash.strobe {
+  background: #ffffff;
+  animation: strobeFlashAnim 0.36s ease-out;
+}
+@keyframes rainbowFlashAnim {
+  0% { opacity: 0; transform: scale(1.15); }
+  14% { opacity: 0.95; transform: scale(1); }
+  36% { opacity: 0.35; }
+  58% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+@keyframes strobeFlashAnim {
+  0% { opacity: 0.98; }
+  35% { opacity: 0.15; }
+  65% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* Screen Shake (Rebaburu / Impact / Mega 777) */
+#app.shake-rebaburu { animation: shakeRebaburu 0.42s linear; }
+#app.shake-impact { animation: shakeImpact 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
+#app.shake-mega { animation: shakeMega 0.62s cubic-bezier(0.15, 0.95, 0.3, 1); }
+@keyframes shakeRebaburu {
+  0%,100% { transform: translate(0,0); }
+  10%,30%,50%,70%,90% { transform: translate(-3px, 2px); }
+  20%,40%,60%,80% { transform: translate(3px, -2px); }
+}
+@keyframes shakeImpact {
+  0%,100% { transform: translate(0,0) scale(1); }
+  20% { transform: translate(-6px, 5px) scale(1.012); }
+  45% { transform: translate(6px, -4px) scale(1.008); }
+  70% { transform: translate(-4px, -2px); }
+}
+@keyframes shakeMega {
+  0%,100% { transform: translate(0,0) scale(1); }
+  10% { transform: translate(-10px, 8px) scale(1.028); }
+  22% { transform: translate(10px, -8px) scale(1.022); }
+  36% { transform: translate(-8px, -6px) scale(1.015); }
+  52% { transform: translate(8px, 6px) scale(1.01); }
+  68% { transform: translate(-5px, 3px); }
+  84% { transform: translate(4px, -2px); }
+}
+
+/* Fullscreen Rainbow Perimeter Aura (SANKYO Rainbow Edge Flow) */
+#rainbow-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#rainbow-frame.active {
+  opacity: 1;
+}
+#rainbow-frame::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, #ff0055, #ff9900, #ffee00, #00ff88, #00f0ff, #8000ff, #ff00cc, #ff0055);
+  animation: rainbowPerimeterSpin 1.8s linear infinite;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 10px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 10px));
+}
+#rainbow-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 24px rgba(0,240,255,0.65),
+    inset 0 0 44px rgba(255,31,143,0.45),
+    inset 0 0 12px rgba(255,212,38,0.85);
+  animation: rainbowGlowPulse 0.45s ease-in-out infinite alternate;
+}
+#rainbow-frame.fever::after {
+  box-shadow:
+    inset 0 0 18px rgba(0,240,255,0.5),
+    inset 0 0 32px rgba(255,31,143,0.4),
+    inset 0 0 8px rgba(255,212,38,0.7);
+}
+@keyframes rainbowPerimeterSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes rainbowGlowPulse {
+  from { filter: hue-rotate(0deg) brightness(1); }
+  to { filter: hue-rotate(90deg) brightness(1.3); }
+}
+
+/* Enhanced 7-Tenpai & 777 Rainbow Reels */
+.reel-window-frame.tenpai-seven {
+  border-color: #ffd426;
+  box-shadow:
+    inset 0 0 28px rgba(255,31,143,0.85),
+    0 0 24px rgba(255,212,38,0.9),
+    0 0 42px rgba(0,240,255,0.75);
+  animation: rainbowGlowPulse 0.25s linear infinite;
+}
+.reel-col.win-rainbow {
+  box-shadow:
+    inset 0 0 26px rgba(255,255,255,0.95),
+    0 0 20px rgba(255,212,38,0.95),
+    0 0 32px rgba(0,240,255,0.85);
+  animation: rainbowGlowPulse 0.35s linear infinite;
+}
+.payline.rainbow {
+  height: 5px;
+  background: linear-gradient(90deg, #ff0055, #ffd426, #00ff88, #00f0ff, #ff00cc, #ffffff, #ffd426);
+  background-size: 200% 100%;
+  box-shadow: 0 0 16px #fff, 0 0 28px #ffd426, 0 0 42px #00f0ff;
+  animation: paylineFlow 0.35s linear infinite;
+}
+@keyframes paylineFlow {
+  from { background-position: 0% 0%; }
+  to { background-position: 200% 0%; }
+}
+.led-ring-svg.rainbow {
+  animation-duration: 0.9s;
+  filter: drop-shadow(0 0 14px #ff1f8f) drop-shadow(0 0 22px #00f0ff);
+}
+
+/* === FULLSCREEN 777 SANKYO V-IMPACT JACKPOT LAYER === */
+#jackpot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 47;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #04020c;
+  pointer-events: none;
+}
+#jackpot-layer.show {
+  display: flex;
+  animation: jpFadeIn 0.16s ease-out;
+}
+@keyframes jpFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.jp-sunburst {
+  position: absolute;
+  width: 240%;
+  height: 240%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255,0,92,0.58) 0deg 8deg,
+    rgba(255,212,38,0.62) 8deg 16deg,
+    rgba(0,255,150,0.55) 16deg 24deg,
+    rgba(0,240,255,0.62) 24deg 32deg,
+    rgba(162,0,255,0.58) 32deg 40deg,
+    rgba(255,255,255,0.5) 40deg 45deg
+  );
+  animation: jpSpin 2.6s linear infinite;
+  opacity: 0.85;
+}
+@keyframes jpSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.jp-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  mix-blend-mode: lighten;
+  filter: saturate(1.45) contrast(1.15);
+  animation: jpArtZoom 1.9s ease-out forwards;
+}
+@keyframes jpArtZoom {
+  from { transform: scale(1.24); }
+  to { transform: scale(1.04); }
+}
+.jp-vbeam {
+  position: absolute;
+  width: 170%;
+  height: 24px;
+  background: linear-gradient(90deg, transparent, #fff, #00f0ff, #ffd426, #ff1f8f, #fff, transparent);
+  box-shadow: 0 0 28px #fff, 0 0 54px #00f0ff;
+  opacity: 0;
+}
+.jp-vbeam.v1 {
+  transform: rotate(28deg);
+  animation: vBeamSlash 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.jp-vbeam.v2 {
+  transform: rotate(-28deg);
+  animation: vBeamSlash 0.75s 0.08s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes vBeamSlash {
+  0% { opacity: 0; height: 4px; }
+  22% { opacity: 1; height: 42px; }
+  70% { opacity: 0.75; height: 18px; }
+  100% { opacity: 0; height: 2px; }
+}
+.jp-ring {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  box-shadow: 0 0 32px #ffd426, inset 0 0 24px #00f0ff;
+  animation: jpShockwave 0.85s cubic-bezier(0.12, 0.9, 0.25, 1) forwards;
+}
+.jp-ring.r2 {
+  border-color: #ffd426;
+  animation-delay: 0.14s;
+}
+@keyframes jpShockwave {
+  0% { transform: scale(0.25); opacity: 1; border-width: 12px; }
+  100% { transform: scale(5.4); opacity: 0; border-width: 1px; }
+}
+.jp-center {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 12px;
+}
+.jp-kicker {
+  padding: 4px 20px;
+  font-size: 13px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.18em;
+  color: #140800;
+  background: linear-gradient(90deg, #fff, #ffd426, #00f0ff, #ff1f8f, #fff);
+  background-size: 200% 100%;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  box-shadow: 0 0 24px rgba(255,255,255,0.9);
+  animation: paylineFlow 0.55s linear infinite;
+  margin-bottom: 6px;
+}
+.jp-777 {
+  font-size: 98px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff 0%, #fff49c 22%, #ffd426 44%, #ff1f8f 68%, #00f0ff 90%, #ffffff 100%);
+  background-size: 100% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 0 #1b0014)
+    drop-shadow(0 0 18px rgba(255,212,38,0.95))
+    drop-shadow(0 0 38px rgba(255,31,143,0.9))
+    drop-shadow(0 0 58px rgba(0,240,255,0.85));
+  transform: skewX(-10deg);
+  animation: jpSlam 0.48s cubic-bezier(0.15, 1.32, 0.3, 1) forwards, jpShimmer 0.6s linear infinite;
+}
+@keyframes jpSlam {
+  0% { transform: skewX(-10deg) scale(3.2); opacity: 0; }
+  60% { transform: skewX(-10deg) scale(0.92); opacity: 1; }
+  100% { transform: skewX(-10deg) scale(1); opacity: 1; }
+}
+@keyframes jpShimmer {
+  0% { filter: drop-shadow(0 6px 0 #1b0014) drop-shadow(0 0 22px #ffd426) drop-shadow(0 0 42px #ff1f8f) hue-rotate(0deg); }
+  100% { filter: drop-shadow(0 6px 0 #1b0014) drop-shadow(0 0 28px #00f0ff) drop-shadow(0 0 48px #ffd426) hue-rotate(360deg); }
+}
+.jp-headline {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 4px 0 #000, 0 0 20px #ffd426, 0 0 38px #ff1f8f;
+  transform: skewX(-6deg);
+}
+.jp-sub {
+  margin-top: 10px;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(6, 4, 18, 0.88);
+  border-top: 2px solid #00f0ff;
+  border-bottom: 2px solid #ffd426;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.85);
+}
+
 </style>
 </head>
 <body>
 <div id="app">
   <div id="fx-flash"></div>
+  <div id="rainbow-frame"></div>
+  <canvas id="fx-canvas"></canvas>
 
   <!-- TOP: FULL-WIDTH NEO-ARCADE LCD MONITOR -->
   <section id="monitor">
@@ -1657,8 +1963,17 @@ html, body {
     </svg>
     <div class="push-ring-wrap">
       <svg class="led-ring-svg" id="led-ring" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r="60" fill="none" stroke="#00f0ff" stroke-width="4" stroke-dasharray="28 10 14 10" stroke-linecap="round"/>
-        <circle cx="70" cy="70" r="53" fill="none" stroke="#ffd426" stroke-width="2" stroke-dasharray="16 18" opacity="0.8"/>
+        <defs>
+          <linearGradient id="ring-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff0055"/>
+            <stop offset="20%" stop-color="#ffd426"/>
+            <stop offset="45%" stop-color="#00ff88"/>
+            <stop offset="70%" stop-color="#00f0ff"/>
+            <stop offset="100%" stop-color="#ff00cc"/>
+          </linearGradient>
+        </defs>
+        <circle id="led-ring-outer" cx="70" cy="70" r="60" fill="none" stroke="#00f0ff" stroke-width="4" stroke-dasharray="28 10 14 10" stroke-linecap="round"/>
+        <circle id="led-ring-inner" cx="70" cy="70" r="53" fill="none" stroke="#ffd426" stroke-width="2" stroke-dasharray="16 18" opacity="0.85"/>
       </svg>
       <button id="push-btn" aria-label="PUSH">
         <img src="assets/push_btn.webp" alt="PUSH">
@@ -1667,6 +1982,22 @@ html, body {
     </div>
     <div class="push-hint" id="push-hint">TAP: SPIN / HOLD: AUTO</div>
   </section>
+
+  <!-- FULLSCREEN 777 SANKYO V-IMPACT JACKPOT LAYER -->
+  <div id="jackpot-layer">
+    <div class="jp-sunburst"></div>
+    <img class="jp-bg-art" id="jp-bg-art" alt="">
+    <div class="jp-vbeam v1"></div>
+    <div class="jp-vbeam v2"></div>
+    <div class="jp-ring"></div>
+    <div class="jp-ring r2"></div>
+    <div class="jp-center">
+      <div class="jp-kicker" id="jp-kicker">V-IMPACT RAINBOW!!</div>
+      <div class="jp-777" id="jp-777">777</div>
+      <div class="jp-headline" id="jp-headline">婚活FEVER RUSH!!</div>
+      <div class="jp-sub" id="jp-sub">脳汁全開!! 出玉＆好感度レインボー爆増!!</div>
+    </div>
+  </div>
 
   <!-- FULLSCREEN CUT-IN LAYER -->
   <div id="cutin-layer">
@@ -2324,18 +2655,36 @@ html, body {
     }
   };
 
-  /* ========== AUDIO ENGINE (Smart Slot WebAudio Synth) ========== */
+  /* ========== AUDIO ENGINE (SANKYO-STYLE BRAIN-JUICE WEBAUDIO SYNTH) ========== */
   const AudioFX = {
     ctx: null,
+    master: null,
+    noiseBuf: null,
     enabled: true,
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) {
+          this.ctx = new AC();
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 18;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.14;
+          comp.connect(this.ctx.destination);
+          this.master = comp;
+          // Pre-build 1s white noise buffer for crashes & impacts
+          const len = this.ctx.sampleRate;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          this.noiseBuf = buf;
+        }
       }
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
     },
-    tone(freq, dur, type = "sine", vol = 0.08, delay = 0, freqEnd = null) {
+    tone(freq, dur, type = "sine", vol = 0.09, delay = 0, freqEnd = null, detune = 0) {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -2344,35 +2693,155 @@ html, body {
       const g = this.ctx.createGain();
       o.type = type;
       o.frequency.setValueAtTime(freq, t);
-      if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+      if (detune) o.detune.setValueAtTime(detune, t);
+      if (freqEnd) o.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g);
+      g.connect(this.master || this.ctx.destination);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    },
+    noise(dur, filterFreq = 2400, vol = 0.12, delay = 0, filterType = "bandpass", q = 1.2) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || !this.noiseBuf) return;
+      const t = this.ctx.currentTime + delay;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = filterType;
+      flt.frequency.setValueAtTime(filterFreq, t);
+      flt.Q.setValueAtTime(q, t);
+      const g = this.ctx.createGain();
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g);
-      g.connect(this.ctx.destination);
-      o.start(t);
-      o.stop(t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(this.master || this.ctx.destination);
+      src.start(t);
+      src.stop(t + dur + 0.02);
+    },
+    subBoom(delay = 0, vol = 0.28) {
+      this.tone(110, 0.34, "sine", vol, delay, 28);
+      this.tone(72, 0.26, "triangle", vol * 0.55, delay, 30);
+    },
+    rebaburu() {
+      // Cabinet lever-vibration rumble
+      this.tone(48, 0.36, "sawtooth", 0.12, 0, 44);
+      this.tone(59, 0.36, "triangle", 0.11, 0, 54);
+    },
+    kyuin(delay = 0) {
+      // Iconic Pachislot "KYUIN!!" metallic brain-juice chime
+      this.tone(1760, 0.085, "sawtooth", 0.11, delay, 3520);
+      this.tone(2637, 0.11, "triangle", 0.12, delay + 0.015, 4186);
+      this.tone(880, 0.09, "square", 0.055, delay, 1760);
     },
     spin() {
-      this.tone(180, 0.055, "square", 0.045, 0, 320);
-      this.tone(420, 0.06, "triangle", 0.05, 0.035, 260);
+      this.tone(190, 0.055, "square", 0.05, 0, 340);
+      this.tone(440, 0.06, "triangle", 0.055, 0.03, 270);
     },
-    sakibare() {
-      // Iconic Smart Slot "Pokyuun!" alert
-      this.tone(1380, 0.09, "sawtooth", 0.09, 0, 520);
-      this.tone(1860, 0.22, "triangle", 0.1, 0.07, 1480);
-      this.tone(930, 0.24, "square", 0.055, 0.08, 740);
+    sakibare(isSeven = false) {
+      if (isSeven) {
+        // SANKYO V-FLASH Saki-bare!
+        this.subBoom(0, 0.26);
+        this.rebaburu();
+        this.noise(0.18, 3800, 0.12, 0, "highpass", 0.8);
+        this.kyuin(0.04);
+        this.kyuin(0.18);
+      } else {
+        // Iconic Smart Slot "Pokyuun!" alert
+        this.subBoom(0, 0.14);
+        this.tone(1480, 0.09, "sawtooth", 0.11, 0, 540);
+        this.tone(1975, 0.24, "triangle", 0.12, 0.065, 1568);
+        this.tone(988, 0.25, "square", 0.06, 0.075, 784);
+      }
     },
-    stop(i) {
-      this.tone(150 + i * 48, 0.05, "triangle", 0.09, 0, 95);
+    stop(i, isSeven = false) {
+      if (isSeven) {
+        this.subBoom(0, 0.18);
+        this.tone(330 + i * 165, 0.09, "sawtooth", 0.11, 0, 520 + i * 220);
+      } else {
+        this.tone(155 + i * 48, 0.05, "triangle", 0.095, 0, 95);
+      }
     },
-    tenpai() {
-      this.tone(587, 0.14, "sawtooth", 0.07, 0, 880);
-      this.tone(880, 0.24, "triangle", 0.08, 0.1, 1175);
+    tenpai(isSeven = false) {
+      if (isSeven) {
+        // High-tension rising 7-Tenpai siren & stabs
+        this.rebaburu();
+        [523, 659, 784, 1046, 1318, 1568].forEach((f, idx) => {
+          this.tone(f, 0.11, "sawtooth", 0.085, idx * 0.062, f * 1.06);
+          this.tone(f * 2, 0.09, "triangle", 0.055, idx * 0.062);
+        });
+        this.tone(880, 0.42, "sawtooth", 0.07, 0.12, 2217);
+      } else {
+        this.tone(587, 0.14, "sawtooth", 0.08, 0, 880);
+        this.tone(880, 0.24, "triangle", 0.09, 0.1, 1175);
+      }
     },
-    bell() { [880, 1175, 1568].forEach((f, i) => this.tone(f, 0.11, "triangle", 0.08, i * 0.045)); },
-    rare() { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this.tone(f, 0.14, "sawtooth", 0.065, i * 0.045)); },
-    fever() { [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => this.tone(f, 0.2, "square", 0.075, i * 0.055)); },
-    alarm() { [480, 311, 480, 311].forEach((f, i) => this.tone(f, 0.12, "sawtooth", 0.095, i * 0.11)); },
+    sevenImpact() {
+      // FULL SANKYO 7-7-7 JACKPOT DOPAMINE EXPLOSION!
+      // 1. Sub-bass shockwave + cymbal crash
+      this.subBoom(0, 0.34);
+      this.noise(0.45, 3200, 0.18, 0, "highpass", 0.7);
+      this.noise(0.28, 900, 0.14, 0.02, "bandpass", 1.5);
+      // 2. Triple KYUIN!! burst
+      this.kyuin(0.04);
+      this.kyuin(0.16);
+      this.kyuin(0.28);
+      // 3. Triumphant SANKYO Rainbow Brass Fanfare + Sparkle Arpeggio
+      const chords = [
+        { t: 0.42, dur: 0.22, notes: [523.25, 659.25, 783.99, 1046.5] }, // C5
+        { t: 0.64, dur: 0.22, notes: [587.33, 739.99, 880.00, 1174.66] }, // D5
+        { t: 0.86, dur: 0.26, notes: [659.25, 783.99, 987.77, 1318.51] }, // Em7/G
+        { t: 1.12, dur: 0.72, notes: [523.25, 783.99, 1046.5, 1318.51, 1567.98] } // Big Cmaj!
+      ];
+      chords.forEach(c => {
+        c.notes.forEach(f => {
+          this.tone(f, c.dur, "sawtooth", 0.068, c.t, null, -7);
+          this.tone(f, c.dur, "sawtooth", 0.068, c.t, null, 7);
+          this.tone(f * 0.5, c.dur, "triangle", 0.075, c.t);
+        });
+      });
+      // High rainbow sparkle cascade
+      [1046, 1318, 1568, 2093, 2637, 3136, 4186].forEach((f, i) => {
+        this.tone(f, 0.22, "sine", 0.06, 0.44 + i * 0.085);
+      });
+      this.subBoom(1.12, 0.30);
+      this.noise(0.5, 4200, 0.14, 1.12, "highpass", 0.7);
+    },
+    feverAdd() {
+      this.subBoom(0, 0.28);
+      this.noise(0.28, 3400, 0.14, 0, "highpass", 0.8);
+      this.kyuin(0.03);
+      this.kyuin(0.15);
+      [659, 880, 1046, 1318, 1760, 2093].forEach((f, i) => {
+        this.tone(f, 0.2, "sawtooth", 0.07, 0.24 + i * 0.045);
+      });
+    },
+    bell() {
+      [988, 1318, 1760, 2093].forEach((f, i) => this.tone(f, 0.1, "triangle", 0.085, i * 0.038));
+    },
+    rare() {
+      this.subBoom(0, 0.16);
+      [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => {
+        this.tone(f, 0.15, "sawtooth", 0.065, i * 0.04);
+        this.tone(f * 1.5, 0.12, "triangle", 0.04, i * 0.04);
+      });
+    },
+    fever() {
+      this.subBoom(0, 0.24);
+      this.kyuin(0.02);
+      [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => {
+        this.tone(f, 0.22, "sawtooth", 0.07, 0.08 + i * 0.05);
+        this.tone(f, 0.22, "square", 0.04, 0.08 + i * 0.05, null, 8);
+      });
+    },
+    alarm() {
+      this.subBoom(0, 0.2);
+      [520, 311, 520, 311].forEach((f, i) => this.tone(f, 0.12, "sawtooth", 0.1, i * 0.105));
+    },
     miss() { this.tone(185, 0.14, "sawtooth", 0.045, 0, 120); }
   };
 
@@ -2477,7 +2946,18 @@ html, body {
 
   /* ========== DOM REFS ========== */
   const $ = id => document.getElementById(id);
+  const elApp = $("app");
   const elFlash = $("fx-flash");
+  const elRainbowFrame = $("rainbow-frame");
+  const elFxCanvas = $("fx-canvas");
+  const elJackpot = $("jackpot-layer");
+  const elJpArt = $("jp-bg-art");
+  const elJpKicker = $("jp-kicker");
+  const elJp777 = $("jp-777");
+  const elJpHeadline = $("jp-headline");
+  const elJpSub = $("jp-sub");
+  const elReelFrame = document.querySelector(".reel-window-frame");
+  const elLedRingOuter = $("led-ring-outer");
   const elMonitor = $("monitor");
   const elPartnerStrip = $("partner-strip");
   const elAge = $("ui-age");
@@ -2532,6 +3012,253 @@ html, body {
     elFlash.className = "";
     void elFlash.offsetWidth;
     elFlash.className = cls;
+  }
+
+  function triggerShake(cls) {
+    elApp.classList.remove("shake-rebaburu", "shake-impact", "shake-mega");
+    void elApp.offsetWidth;
+    elApp.classList.add(cls);
+  }
+
+  /* ========== CANVAS PARTICLE & SHOCKWAVE ENGINE (SANKYO FX) ========== */
+  const FXParticles = (() => {
+    const ctx = elFxCanvas.getContext("2d");
+    let particles = [];
+    let rings = [];
+    let rafId = null;
+    let ambientFever = false;
+    const RAINBOW = ["#ff0055", "#ff8800", "#ffd426", "#22f58a", "#00f0ff", "#9b4dff", "#ff2ea6", "#ffffff"];
+
+    function resize() {
+      const rect = elApp.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      elFxCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      elFxCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function ensureLoop() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function burst(type = "rare", customColor = null) {
+      resize();
+      const w = elApp.clientWidth || 390;
+      const h = elApp.clientHeight || 844;
+      const cx = w * 0.5;
+      const cy = type === "rainbow_mega" ? h * 0.44 : h * 0.56;
+
+      if (type === "rainbow_mega") {
+        rings.push({ x: cx, y: cy, r: 14, maxR: w * 1.15, color: "#ffffff", alpha: 1, lw: 10 });
+        rings.push({ x: cx, y: cy, r: 6, maxR: w * 0.95, color: "#ffd426", alpha: 0.95, lw: 7 });
+        rings.push({ x: cx, y: cy, r: 2, maxR: w * 0.85, color: "#00f0ff", alpha: 0.9, lw: 6 });
+        for (let i = 0; i < 150; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.6 + Math.random() * 11.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.8,
+            g: 0.14,
+            size: 3 + Math.random() * 6.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.3,
+            color: RAINBOW[i % RAINBOW.length],
+            shape: i % 3 === 0 ? "star" : (i % 3 === 1 ? "shard" : "orb"),
+            life: 1,
+            decay: 0.011 + Math.random() * 0.012
+          });
+        }
+      } else if (type === "fever_add") {
+        rings.push({ x: cx, y: cy, r: 10, maxR: w * 0.8, color: "#ffd426", alpha: 0.95, lw: 7 });
+        for (let i = 0; i < 75; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2 + Math.random() * 8.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2.2,
+            g: 0.13,
+            size: 2.5 + Math.random() * 5,
+            rot: Math.random() * 6,
+            vrot: (Math.random() - 0.5) * 0.25,
+            color: RAINBOW[i % RAINBOW.length],
+            shape: i % 2 === 0 ? "star" : "shard",
+            life: 1,
+            decay: 0.016 + Math.random() * 0.014
+          });
+        }
+      } else if (type === "rare") {
+        const cols = customColor ? [customColor, "#ffffff", "#ffd426"] : ["#ff1f8f", "#00f0ff", "#ffd426", "#ffffff"];
+        rings.push({ x: cx, y: cy, r: 10, maxR: w * 0.62, color: cols[0], alpha: 0.85, lw: 5 });
+        for (let i = 0; i < 40; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2 + Math.random() * 7;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            g: 0.12,
+            size: 2.2 + Math.random() * 4,
+            rot: Math.random() * 6,
+            vrot: 0.18,
+            color: cols[i % cols.length],
+            shape: i % 2 === 0 ? "shard" : "orb",
+            life: 1,
+            decay: 0.022 + Math.random() * 0.016
+          });
+        }
+      } else if (type === "bell") {
+        for (let i = 0; i < 18; i++) {
+          particles.push({
+            x: cx + (Math.random() - 0.5) * w * 0.65,
+            y: h * 0.62,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: -3.2 - Math.random() * 4.2,
+            g: 0.08,
+            size: 2.4 + Math.random() * 3,
+            rot: 0,
+            vrot: 0.15,
+            color: i % 3 === 0 ? "#ffffff" : "#ffd426",
+            shape: "orb",
+            life: 1,
+            decay: 0.028 + Math.random() * 0.015
+          });
+        }
+      }
+      ensureLoop();
+    }
+
+    function setAmbientFever(on) {
+      ambientFever = on;
+      if (on) ensureLoop();
+    }
+
+    function drawStar(x, y, r, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function tick() {
+      const w = elApp.clientWidth || 390;
+      const h = elApp.clientHeight || 844;
+      ctx.clearRect(0, 0, w, h);
+
+      if (ambientFever && Math.random() < 0.42) {
+        particles.push({
+          x: Math.random() * w,
+          y: h * 0.65 + Math.random() * h * 0.35,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: -1.4 - Math.random() * 2.4,
+          g: -0.01,
+          size: 1.8 + Math.random() * 3.2,
+          rot: Math.random() * 6,
+          vrot: 0.1,
+          color: RAINBOW[Math.floor(Math.random() * RAINBOW.length)],
+          shape: Math.random() < 0.4 ? "star" : "orb",
+          life: 0.9,
+          decay: 0.015
+        });
+      }
+
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += (rg.maxR - rg.r) * 0.16;
+        rg.alpha *= 0.87;
+        rg.lw *= 0.92;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rg.alpha);
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = Math.max(1, rg.lw);
+        ctx.shadowColor = rg.color;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        if (rg.alpha < 0.03) rings.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vrot;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.life);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        if (p.shape === "star") {
+          drawStar(p.x, p.y, p.size * 1.4, p.rot);
+        } else if (p.shape === "shard") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (particles.length > 0 || rings.length > 0 || ambientFever) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    return { burst, setAmbientFever };
+  })();
+
+  /* ========== SANKYO 777 RAINBOW V-IMPACT SEQUENCE ========== */
+  async function showSevenJackpot({ kicker = "V-IMPACT RAINBOW!!", num = "777", headline = "婚活FEVER RUSH!!", sub = "脳汁全開!! 出玉＆好感度レインボー爆増!!", artSrc = null, duration = 1850 } = {}) {
+    elJpKicker.textContent = kicker;
+    elJp777.textContent = num;
+    elJpHeadline.textContent = headline;
+    elJpSub.textContent = sub;
+    elJpArt.src = artSrc || getHeroArt("rainbow");
+
+    elRainbowFrame.classList.add("active");
+    triggerFlash("strobe");
+    triggerShake("shake-mega");
+    AudioFX.sevenImpact();
+    FXParticles.burst("rainbow_mega");
+    vibrate([60, 35, 80, 35, 110]);
+
+    elJackpot.classList.remove("show");
+    void elJackpot.offsetWidth;
+    elJackpot.classList.add("show");
+
+    setTimeout(() => {
+      if (elJackpot.classList.contains("show")) {
+        triggerFlash("rainbow");
+        FXParticles.burst("fever_add");
+      }
+    }, 620);
+
+    await sleep(duration);
+    elJackpot.classList.remove("show");
+    if (S.phase !== "FEVER") elRainbowFrame.classList.remove("active");
   }
 
   function calcDev() {
@@ -2622,70 +3349,84 @@ html, body {
   }
 
   async function animateReels(targetReels, winCols, bannerText, opts = {}) {
-    const { isSakibare = false, isTenpai = false, isBlackout = false, isDiag = false } = opts;
-    elPayline.classList.remove("hit");
+    const { isSakibare = false, isTenpai = false, isBlackout = false, isDiag = false, isSeven = false } = opts;
+    elPayline.classList.remove("hit", "rainbow");
     elPaylineDiag.classList.remove("hit");
     elRoleBanner.classList.remove("show");
+    elReelFrame.classList.remove("tenpai-seven");
 
     if (isSakibare) {
-      AudioFX.sakibare();
-      triggerFlash(targetReels[0] === "SEVEN" ? "gold" : "sakibare");
-      vibrate([35, 30, 50]);
+      AudioFX.sakibare(isSeven);
+      triggerFlash(isSeven ? "rainbow" : "sakibare");
+      triggerShake(isSeven ? "shake-rebaburu" : "shake-impact");
+      vibrate(isSeven ? [45, 25, 45, 25, 70] : [35, 30, 50]);
     }
 
     for (let i = 0; i < 3; i++) {
       const col = $(`reel-${i}`);
-      col.classList.remove("win", "stopped", "tenpai");
+      col.classList.remove("win", "win-rainbow", "stopped", "tenpai");
       renderReelColumnSpinning(i);
       col.classList.add("spinning");
     }
 
-    const d0 = isSakibare ? 200 : 145;
-    const d1 = isSakibare ? 355 : 270;
-    const d2 = isTenpai ? 720 : (isSakibare ? 520 : 395);
+    const d0 = isSakibare ? 210 : 145;
+    const d1 = isSakibare ? 375 : 270;
+    const d2 = isSeven ? 880 : (isTenpai ? 720 : (isSakibare ? 520 : 395));
 
     await sleep(d0);
-    stopSingleReel(0, targetReels[0]);
+    stopSingleReel(0, targetReels[0], isSeven);
 
     await sleep(d1 - d0);
-    stopSingleReel(1, targetReels[1]);
+    stopSingleReel(1, targetReels[1], isSeven);
 
     if (isTenpai) {
-      AudioFX.tenpai();
+      AudioFX.tenpai(isSeven);
       $("reel-2").classList.add("tenpai");
-      vibrate(25);
+      if (isSeven) {
+        elReelFrame.classList.add("tenpai-seven");
+        elRainbowFrame.classList.add("active");
+        triggerShake("shake-rebaburu");
+        vibrate([35, 25, 35, 25, 55]);
+      } else {
+        vibrate(25);
+      }
     }
 
     await sleep(d2 - d1);
     $("reel-2").classList.remove("tenpai");
+    elReelFrame.classList.remove("tenpai-seven");
 
     if (isBlackout) {
       triggerFlash("blackout");
       vibrate([60, 40, 90]);
-      await sleep(360);
+      await sleep(380);
     }
 
-    stopSingleReel(2, targetReels[2]);
+    stopSingleReel(2, targetReels[2], isSeven);
 
     if (winCols.length) {
       elPayline.classList.add("hit");
+      if (isSeven) elPayline.classList.add("rainbow");
       if (isDiag) elPaylineDiag.classList.add("hit");
-      winCols.forEach(c => $(`reel-${c}`).classList.add("win"));
+      winCols.forEach(c => {
+        $(`reel-${c}`).classList.add("win");
+        if (isSeven) $(`reel-${c}`).classList.add("win-rainbow");
+      });
     }
     if (bannerText) {
       elRoleBanner.textContent = bannerText;
       elRoleBanner.classList.add("show");
     }
-    await sleep(140);
+    await sleep(isSeven ? 200 : 135);
   }
 
-  function stopSingleReel(colIdx, sym) {
+  function stopSingleReel(colIdx, sym, isSeven = false) {
     const col = $(`reel-${colIdx}`);
     col.classList.remove("spinning");
     renderReelColumnStatic(colIdx, sym);
     void col.offsetWidth;
     col.classList.add("stopped");
-    AudioFX.stop(colIdx);
+    AudioFX.stop(colIdx, isSeven && sym === "SEVEN");
   }
 
   /* ========== HUD RENDERING ========== */
@@ -2769,12 +3510,20 @@ html, body {
     elMonitor.className = S.burnout ? "burnout" : "";
     elPhase.className = "phase-pill";
     elLedRing.setAttribute("class", "led-ring-svg");
+    elLedRingOuter.setAttribute("stroke", "#00f0ff");
+    elRainbowFrame.classList.remove("fever");
+    const inFever = S.phase === "FEVER";
+    FXParticles.setAmbientFever(inFever);
+    if (!inFever && !elJackpot.classList.contains("show")) {
+      elRainbowFrame.classList.remove("active");
+    }
 
     if (S.phase === "FATHER_BATTLE" && S.battle) {
       elMonitor.classList.add("phase-affair");
       elPhase.classList.add("affair");
       elPhase.textContent = `親父戦 残${S.battle.left}G`;
       elLedRing.setAttribute("class", "led-ring-svg danger");
+      elLedRingOuter.setAttribute("stroke", "#ff2a46");
       elBattleWrap.classList.add("show");
       elBattleLabel.textContent = `親父バトル 残${S.battle.left}G（レア役で即撃破!）`;
       elBattlePct.textContent = `${Math.round(S.battle.gauge)}%`;
@@ -2785,17 +3534,21 @@ html, body {
         elMonitor.classList.add("phase-fever");
         elPhase.classList.add("fever");
         elPhase.textContent = `FEVER 残${S.feverLeft}G`;
-        elLedRing.setAttribute("class", "led-ring-svg fever");
+        elLedRing.setAttribute("class", "led-ring-svg rainbow");
+        elLedRingOuter.setAttribute("stroke", "url(#ring-rainbow)");
+        elRainbowFrame.classList.add("active", "fever");
       } else if (S.omen) {
         elMonitor.classList.add(`omen-${S.omen.aura}`);
         elPhase.classList.add("omen");
         elPhase.textContent = `前兆 ${S.omen.max - S.omen.left + 1}/${S.omen.max}`;
         elLedRing.setAttribute("class", "led-ring-svg omen");
+        elLedRingOuter.setAttribute("stroke", "#ffd426");
       } else if (S.phase === "AFFAIR") {
         elMonitor.classList.add("phase-affair");
         elPhase.classList.add("affair");
         elPhase.textContent = "浮気 AT";
         elLedRing.setAttribute("class", "led-ring-svg danger");
+        elLedRingOuter.setAttribute("stroke", "#ff1f8f");
       } else if (S.phase === "DATING") {
         elMonitor.classList.add("phase-dating");
         elPhase.classList.add("dating");
@@ -3835,7 +4588,6 @@ html, body {
   }
 
   async function enterFever(rate = 0.78, isFreeze = false) {
-    AudioFX.fever();
     recoverBurnout("FEVER突入");
     S.prevPhase = S.phase === "FEVER" ? S.prevPhase : S.phase;
     S.phase = "FEVER";
@@ -3846,12 +4598,13 @@ html, body {
       triggerFlash("blackout");
       await sleep(450);
     }
-    await showCutin({
-      title: isFreeze ? "★ロングフリーズ・モテ期無双★" : "777 婚活FEVER RUSH!!",
-      sub: isFreeze ? "継続率85%のプレミアム上位AT突入!! 全候補好感度MAX＆超爆伸び!!" : "超高確率ループ突入!! 出玉（偏差値）＆全員の好感度が爆伸び!!",
-      bgClass: "fever-bg",
-      imgSrc: isFreeze ? CUTINS.freeze : getHeroArt("rainbow"),
-      duration: isFreeze ? 2000 : 1600
+    await showSevenJackpot({
+      kicker: isFreeze ? "★ PREMIUM LONG FREEZE ★" : "V-IMPACT RAINBOW!!",
+      num: "777",
+      headline: isFreeze ? "モテ期無双FEVER!!" : "婚活FEVER RUSH!!",
+      sub: isFreeze ? "継続率85%の上位AT突入!! 全候補好感度MAX＆超爆伸び!!" : "超高確率レインボーループ突入!! 出玉＆好感度が爆伸び!!",
+      artSrc: isFreeze ? CUTINS.freeze : getHeroArt("rainbow"),
+      duration: isFreeze ? 2300 : 1950
     });
     if (isFreeze) {
       S.partners.forEach(p => { p.love = 100; });
@@ -3894,7 +4647,7 @@ html, body {
     // Long Freeze check (rare premium trigger outside battle/fever)
     const freezeProb = S.machineId === "fate" ? 0.012 : 0.006;
     if (S.phase !== "FEVER" && S.phase !== "FATHER_BATTLE" && Math.random() < freezeProb) {
-      await animateReels(["SEVEN", "SEVEN", "SEVEN"], [0, 1, 2], "★ PREMIUM FREEZE ★", { isSakibare: true, isTenpai: true, isBlackout: true, isDiag: true });
+      await animateReels(["SEVEN", "SEVEN", "SEVEN"], [0, 1, 2], "★ PREMIUM FREEZE ★", { isSakibare: true, isTenpai: true, isBlackout: true, isDiag: true, isSeven: true });
       S.eco += 12; S.cha += 12; S.com += 12;
       await enterFever(0.85, true);
       calcDev();
@@ -3909,7 +4662,7 @@ html, body {
     if (S.history.length > 10) S.history.shift();
 
     const roleTitles = {
-      SEVEN: "777 赤7 BIG!!",
+      SEVEN: "777 V-IMPACT BIG!!",
       BAR: "BAR揃い!! CHANCE!!",
       CHERRY: res.strong ? "強チェリー!! 激アツ!" : "チェリー成立! 前兆抽選",
       MELON: "スイカ揃い! イベント抽選",
@@ -3918,12 +4671,13 @@ html, body {
       MISS: ""
     };
 
-    const isSakibare = res.role === "SEVEN" || res.role === "BAR" || (res.role === "CHERRY" && res.strong);
-    const isTenpai = res.role === "SEVEN" || res.role === "BAR";
-    const isBlackout = res.role === "SEVEN" && S.phase !== "FEVER" && Math.random() < 0.55;
-    const isDiag = res.role === "SEVEN" || res.role === "MELON";
+    const isSeven = res.role === "SEVEN";
+    const isSakibare = isSeven || res.role === "BAR" || (res.role === "CHERRY" && res.strong);
+    const isTenpai = isSeven || res.role === "BAR";
+    const isBlackout = isSeven && S.phase !== "FEVER" && Math.random() < 0.65;
+    const isDiag = isSeven || res.role === "MELON";
 
-    await animateReels(res.reels, res.win, roleTitles[res.role], { isSakibare, isTenpai, isBlackout, isDiag });
+    await animateReels(res.reels, res.win, roleTitles[res.role], { isSakibare, isTenpai, isBlackout, isDiag, isSeven });
 
     // If inside 3G Father Battle CZ, route straight to battle resolver!
     if (S.phase === "FATHER_BATTLE") {
@@ -3957,6 +4711,7 @@ html, body {
 
     if (res.role === "BELL") {
       AudioFX.bell();
+      FXParticles.burst("bell");
       S.bellStreak++;
       const gain = Math.round((rand(5, 8) + (S.bellStreak >= 2 ? 3 : 0)) * affairMult);
       S.eco += gain;
@@ -3972,6 +4727,8 @@ html, body {
 
     if (res.role === "CHERRY") {
       AudioFX.rare();
+      FXParticles.burst("rare", "#ff1f8f");
+      if (res.strong) triggerShake("shake-impact");
       const gain = Math.round((res.strong ? rand(9, 13) : rand(5, 8)) * affairMult);
       S.cha += gain;
       addToast(`魅力 +${gain} (チェリー!)`, "love");
@@ -3983,6 +4740,7 @@ html, body {
 
     if (res.role === "MELON") {
       AudioFX.rare();
+      FXParticles.burst("rare", "#22f58a");
       const gain = Math.round(rand(6, 11) * affairMult);
       S.com += gain;
       addToast(`コミュ力 +${gain} (スイカ!)`);
@@ -4015,6 +4773,8 @@ html, body {
 
     if (res.role === "BAR") {
       AudioFX.rare();
+      FXParticles.burst("rare", "#ffd426");
+      triggerShake("shake-impact");
       S.eco += 6; S.cha += 6; S.com += 6;
       S.partners.forEach(p => {
         p.love = clamp(p.love + 14, 0, 100);
@@ -4035,12 +4795,17 @@ html, body {
     if (res.role === "SEVEN") {
       S.eco += 9; S.cha += 9; S.com += 9;
       S.partners.forEach(p => p.love = clamp(p.love + 18, 0, 100));
-      addToast("777 BIG BONUS!!", "love");
+      addToast("777 V-IMPACT BIG!!", "love");
       if (S.phase !== "FEVER") {
         await enterFever(0.78, false);
       } else {
         S.feverLeft += 2;
-        setStage("FEVER ADD +2G", "赤7上乗せ!! +2G!!", "残りFEVER回転数を上乗せ！出玉と好感度が止まらない！", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
+        AudioFX.feverAdd();
+        triggerFlash("rainbow");
+        triggerShake("shake-mega");
+        FXParticles.burst("fever_add");
+        vibrate([45, 25, 70]);
+        setStage("V-STOCK ADD +2G!!", "777 レインボー上乗せ +2G!!", "脳汁止まらない!! 残りFEVER回転数+2G＆全ステ爆増!!", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
       }
     }
 
@@ -4092,6 +4857,10 @@ html, body {
       if (S.feverLeft <= 0) {
         if (Math.random() < S.feverRate) {
           S.feverLeft = 3;
+          AudioFX.feverAdd();
+          triggerFlash("rainbow");
+          triggerShake("shake-impact");
+          FXParticles.burst("fever_add");
           addToast(`FEVER継続!! (${Math.round(S.feverRate * 100)}%)`, "love");
           setStage(`CONTINUE!! ${Math.round(S.feverRate * 100)}%`, "FEVER RUSH 継続!!", "勢いが止まらない！まだまだ出玉と好感度を稼ぐ！", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
         } else {
