@@ -1935,7 +1935,7 @@ html, body {
       </div>
       <div class="tele-right">
         <div>SPIN <b id="ui-spins">00</b></div>
-        <div>分岐 <b id="ui-br">0</b></div>
+        <div id="ui-tier-badge" style="color:var(--gold)">解放:C〜B</div>
       </div>
     </div>
   </section>
@@ -2911,6 +2911,11 @@ html, body {
       stateLeft: 0,
       feverLeft: 0,
       feverRate: 0.78,
+      feverStreak: 0,
+      maxFeverStreak: 0,
+      lastTierMax: "B",
+      datingTurns: 0,
+      proposeCooldown: 0,
       bellStreak: 0,
       repStreak: 0,
       meetStyle: "party",
@@ -2970,7 +2975,7 @@ html, body {
   const elCom = $("ui-com");
   const elRem = $("ui-rem");
   const elSpins = $("ui-spins");
-  const elBr = $("ui-br");
+  const elTierBadge = $("ui-tier-badge");
   const elStageArtWrap = $("stage-art-wrap");
   const elStageArtImg = $("stage-art-img");
   const elStageKicker = $("stage-kicker");
@@ -3261,10 +3266,30 @@ html, body {
     if (S.phase !== "FEVER") elRainbowFrame.classList.remove("active");
   }
 
+  function getUnlockedTierInfo() {
+    if (S.dev >= 70 || S.maxFeverStreak >= 4) {
+      return { max: "SSS", allowed: ["C", "B", "A", "S", "SS", "SSS"], label: "解放:SSS★" };
+    }
+    if (S.dev >= 63 || S.maxFeverStreak >= 2) {
+      return { max: "S", allowed: ["C", "B", "A", "S"], label: "解放:S圏内" };
+    }
+    if (S.dev >= 56 || S.maxFeverStreak >= 1) {
+      return { max: "A", allowed: ["C", "B", "A"], label: "解放:A圏内" };
+    }
+    return { max: "B", allowed: ["C", "B"], label: "解放:C〜B" };
+  }
+
   function calcDev() {
     const avg = (S.eco + S.cha + S.com) / 3;
     S.prevDev = S.dev;
     S.dev = clamp(Math.round((27 + avg * 0.62) * 10) / 10, 30.0, 95.0);
+    const ti = getUnlockedTierInfo();
+    const rankOrder = { B: 1, A: 2, S: 3, SSS: 4 };
+    if (rankOrder[ti.max] > rankOrder[S.lastTierMax || "B"]) {
+      S.lastTierMax = ti.max;
+      const msg = ti.max === "SSS" ? "★お嬢様・SSSランク解放!!" : ti.max === "S" ? "★Sランク(医師系)解放!!" : "★Aランク(ハイスペ)解放!!";
+      addToast(msg, "love");
+    }
   }
 
   function calcAge() {
@@ -3505,7 +3530,9 @@ html, body {
     elCom.textContent = Math.round(S.com);
     elRem.textContent = S.spinsLeft;
     elSpins.textContent = String(S.spinTotal).padStart(2, "0");
-    elBr.textContent = S.branchCount;
+    const ti = getUnlockedTierInfo();
+    elTierBadge.textContent = ti.label;
+    elTierBadge.style.color = ti.max === "SSS" ? "#ff1f8f" : ti.max === "S" ? "#ffd426" : ti.max === "A" ? "#00f0ff" : "#8e9ec2";
 
     elMonitor.className = S.burnout ? "burnout" : "";
     elPhase.className = "phase-pill";
@@ -3533,7 +3560,7 @@ html, body {
       if (S.phase === "FEVER") {
         elMonitor.classList.add("phase-fever");
         elPhase.classList.add("fever");
-        elPhase.textContent = `FEVER 残${S.feverLeft}G`;
+        elPhase.textContent = `FEVER ${S.feverStreak}連 残${S.feverLeft}G`;
         elLedRing.setAttribute("class", "led-ring-svg rainbow");
         elLedRingOuter.setAttribute("stroke", "url(#ring-rainbow)");
         elRainbowFrame.classList.add("active", "fever");
@@ -3649,22 +3676,23 @@ html, body {
     };
   }
 
-  function drawNewPartner(preferHigh = false, forceId = null) {
+  function drawNewPartner(preferHigh = false, forceId = null, forceTiers = null) {
     const pool = D.partners[S.gender];
     if (forceId) {
       const found = pool.find(p => p.id === forceId);
       if (found) return makePartnerInstance(found);
     }
     const currentIds = new Set(S.partners.map(p => p.id));
-    let candidates = pool.filter(p => !currentIds.has(p.id));
+    const allowedTiers = forceTiers || getUnlockedTierInfo().allowed;
+    let candidates = pool.filter(p => !currentIds.has(p.id) && allowedTiers.includes(p.tier));
+    if (!candidates.length) candidates = pool.filter(p => !currentIds.has(p.id));
     if (!candidates.length) candidates = pool;
     const weighted = candidates.map(p => {
       let w = 10;
-      if (p.style === S.meetStyle) w += 12;
-      if (preferHigh && p.reqDev >= 67) w += 24;
-      if (!preferHigh && Math.abs(p.reqDev - S.dev) <= 10) w += 12;
-      if (S.act === 1 && p.tier === "C") w += 14;
-      if (S.act >= 3 && p.reqDev >= 71) w += 10;
+      if (p.style === S.meetStyle) w += 10;
+      if (preferHigh && (p.tier === "A" || p.tier === "S" || p.tier === "SS" || p.tier === "SSS")) w += 22;
+      if (!preferHigh && Math.abs(p.reqDev - S.dev) <= 8) w += 14;
+      if (S.act === 1 && p.tier === "C") w += 16;
       return { p, w };
     });
     const sum = weighted.reduce((a, b) => a + b.w, 0);
@@ -3954,10 +3982,53 @@ html, body {
     }
   }
 
+  /* ========== PARTNER PROGRESSION: AUTO STEP2 (60%) + CONFESSION (100%) + PROPOSAL ========== */
+  async function checkPartnerProgression() {
+    if (S.ended || S.phase === "FEVER" || S.phase === "FATHER_BATTLE") return;
+
+    // 1. Auto-fire Step 2 secret event as soon as any partner hits 60% affinity!
+    const needStep2 = S.partners.find(p => !p.step2Done && p.love >= 60);
+    if (needStep2) {
+      await runPartnerStep2(needStep2);
+      updateUI();
+      if (S.ended) return;
+    }
+
+    // 2. Instant confession when any non-dating partner hits 100% affinity!
+    await checkConfessionReady();
+    if (S.ended || S.phase === "FATHER_BATTLE") return;
+
+    // 3. Dating -> Proposal Readiness (no waiting until age 40!)
+    if ((S.phase === "DATING" || S.phase === "AFFAIR") && S.proposeCooldown <= 0) {
+      const datingList = S.partners.filter(p => p.dating).sort((a, b) => b.reqDev - a.reqDev);
+      const main = datingList[0];
+      if (main && S.datingTurns >= 6 && (S.dev >= main.reqDev - 2 || main.love >= 100)) {
+        const ans = await askChoice(
+          "PROPOSAL READY!!",
+          `${main.name}（${main.role}）との結婚が見えてきた!!`,
+          `攻略ライン偏差値${main.reqDev} vs あなた${S.dev.toFixed(1)}。今すぐプロポーズ決戦（3G親父バトル）へ挑むか？`,
+          [
+            { value: "propose", label: `${main.name}へプロポーズ決戦!!`, sub: "3G親父バトル突破でゴールイン確定！", style: "hot" },
+            { value: "grind", label: "まだ粘る！さらに連チャンして格上を狙う", sub: "高確4G付与！偏差値を伸ばしてお嬢様・ハイスペを狙える", style: "risk" }
+          ],
+          `assets/partners/${main.id}.svg`
+        );
+        if (ans === "propose") {
+          await startProposalFlow(main, S.switchedPartner);
+        } else {
+          S.proposeCooldown = 7;
+          S.stateMode = "HIGH";
+          S.stateLeft = 4;
+          setStage("GRIND MODE", "さらに上を目指す!!", "高確4G突入！連チャンで偏差値を叩き上げ、さらなる格上を狙え！", { kickerCls: "hot", titleCls: "gold" });
+        }
+      }
+    }
+  }
+
   /* ========== CONFESSION / DATING / AFFAIR ========== */
   async function checkConfessionReady() {
-    if (S.ended || S.phase === "FATHER_BATTLE") return;
-    const ready = S.partners.find(p => !p.dating && p.love >= 100 && p.ev >= 2);
+    if (S.ended || S.phase === "FATHER_BATTLE" || S.phase === "FEVER") return;
+    const ready = S.partners.find(p => !p.dating && p.love >= 100 && p.step2Done);
     if (!ready) return;
     if (S.phase === "DATING" && S.partners.some(p => p.dating)) return;
 
@@ -4593,7 +4664,11 @@ html, body {
     S.phase = "FEVER";
     S.feverLeft = isFreeze ? 7 : 5;
     S.feverRate = rate;
+    S.feverStreak = 1;
+    S.maxFeverStreak = Math.max(S.maxFeverStreak, S.feverStreak);
     if (isFreeze) {
+      S.feverStreak = 4;
+      S.maxFeverStreak = Math.max(S.maxFeverStreak, 4);
       unlockPremiere("freeze");
       triggerFlash("blackout");
       await sleep(450);
@@ -4602,18 +4677,18 @@ html, body {
       kicker: isFreeze ? "★ PREMIUM LONG FREEZE ★" : "V-IMPACT RAINBOW!!",
       num: "777",
       headline: isFreeze ? "モテ期無双FEVER!!" : "婚活FEVER RUSH!!",
-      sub: isFreeze ? "継続率85%の上位AT突入!! 全候補好感度MAX＆超爆伸び!!" : "超高確率レインボーループ突入!! 出玉＆好感度が爆伸び!!",
+      sub: isFreeze ? "継続率85%＆SSSお嬢様即解放!! 出玉＆好感度が爆伸び!!" : "連チャンするほど格上お嬢様ルート解放!! 出玉を叩き出せ!!",
       artSrc: isFreeze ? CUTINS.freeze : getHeroArt("rainbow"),
       duration: isFreeze ? 2300 : 1950
     });
     if (isFreeze) {
       S.partners.forEach(p => { p.love = 100; });
-      if (S.partners.length < 3) await addPartnerFlow(drawNewPartner(true));
+      if (S.partners.length < 3) await addPartnerFlow(drawNewPartner(true, null, ["SS", "SSS"]));
       addDigest("1/180ロングフリーズ発動！モテ期無双FEVER突入！", 5);
     } else {
       addDigest("赤7揃い！婚活FEVER RUSH突入！", 3);
     }
-    setStage(`FEVER RUSH — 継続率${Math.round(rate * 100)}%`, isFreeze ? "モテ期無双FEVER!!" : "777 婚活FEVER!!", "出玉と好感度が止まらない！連打で一気にゴールインを狙え！", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
+    setStage(`FEVER RUSH 1連 — 継続率${Math.round(rate * 100)}%`, isFreeze ? "モテ期無双FEVER!!" : "777 婚活FEVER!!", "連チャンさせて偏差値を磨け！4連以上でSSSお嬢様ルート解禁!!", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
   }
 
   /* ========== MAIN SPIN HANDLER ========== */
@@ -4690,10 +4765,14 @@ html, body {
     const isFree = res.role === "REPLAY" || S.phase === "FEVER";
     if (!isFree) S.spinsLeft = Math.max(0, S.spinsLeft - 1);
 
-    // Pure bond tracker
+    // Dating & pure bond tracker
+    if (S.phase === "DATING" || S.phase === "AFFAIR") {
+      S.datingTurns++;
+      if (S.proposeCooldown > 0) S.proposeCooldown--;
+    }
     if (S.phase === "DATING" && !S.affairUsed) {
       S.pureTurns++;
-      if (S.pureTurns >= 18 && !S.flags.pure_bond) {
+      if (S.pureTurns >= 16 && !S.flags.pure_bond) {
         S.flags.pure_bond = true;
         addToast("★『純愛の証』覚醒!! 親父戦軟化!!", "love");
         addDigest("一途を貫き『純愛の証』が覚醒！", 3);
@@ -4800,12 +4879,14 @@ html, body {
         await enterFever(0.78, false);
       } else {
         S.feverLeft += 2;
+        S.feverStreak++;
+        S.maxFeverStreak = Math.max(S.maxFeverStreak, S.feverStreak);
         AudioFX.feverAdd();
         triggerFlash("rainbow");
         triggerShake("shake-mega");
         FXParticles.burst("fever_add");
         vibrate([45, 25, 70]);
-        setStage("V-STOCK ADD +2G!!", "777 レインボー上乗せ +2G!!", "脳汁止まらない!! 残りFEVER回転数+2G＆全ステ爆増!!", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
+        setStage(`V-STOCK ${S.feverStreak}連 +2G!!`, `777 レインボー上乗せ ${S.feverStreak}連!!`, "連チャン爆走中!! 出玉で偏差値を叩き上げお嬢様圏内へ!!", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
       }
     }
 
@@ -4857,15 +4938,41 @@ html, body {
       if (S.feverLeft <= 0) {
         if (Math.random() < S.feverRate) {
           S.feverLeft = 3;
+          S.feverStreak++;
+          S.maxFeverStreak = Math.max(S.maxFeverStreak, S.feverStreak);
           AudioFX.feverAdd();
           triggerFlash("rainbow");
           triggerShake("shake-impact");
           FXParticles.burst("fever_add");
-          addToast(`FEVER継続!! (${Math.round(S.feverRate * 100)}%)`, "love");
-          setStage(`CONTINUE!! ${Math.round(S.feverRate * 100)}%`, "FEVER RUSH 継続!!", "勢いが止まらない！まだまだ出玉と好感度を稼ぐ！", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
+          addToast(`FEVER ${S.feverStreak}連継続!! (${Math.round(S.feverRate * 100)}%)`, "love");
+          setStage(`CONTINUE!! ${S.feverStreak}連チャン`, `FEVER RUSH ${S.feverStreak}連突入!!`, S.feverStreak >= 4 ? "★4連突破!! 終了後にSSSお嬢様・超ハイスペ確定遭遇!!" : "勢いが止まらない！4連突破でSSSお嬢様ルート解放!!", { kickerCls: "fever", titleCls: "gold", artSrc: getHeroArt("rainbow") });
         } else {
+          const finalStreak = S.feverStreak;
           S.phase = S.prevPhase;
-          setStage("FEVER END", "FEVER RUSH 終了！", "大量の出玉を獲得して通常へ復帰！");
+          calcDev();
+          updateUI();
+          if (finalStreak >= 4 || S.dev >= 72) {
+            await showCutin({
+              title: `RUSH ${finalStreak}連達成!! お嬢様降臨!!`,
+              sub: `圧倒的出玉（偏差値${S.dev.toFixed(1)}）でSSS〜SS超ハイスペターゲットと運命の遭遇!!`,
+              bgClass: "fever-bg",
+              imgSrc: getHeroArt("rainbow"),
+              duration: 1650
+            });
+            const vip = drawNewPartner(true, null, ["SS", "SSS"]);
+            vip.love = 65;
+            await addPartnerFlow(vip);
+          } else if (finalStreak >= 2 || S.dev >= 58) {
+            setStage(`RUSH ${finalStreak}連 FINISH!!`, `出玉獲得!! 偏差値 ${S.dev.toFixed(1)}`, "磨いたスペックが物語を動かす！運命の出会い＆イベントへ発展!!", { kickerCls: "hot", titleCls: "gold" });
+            if (S.partners.length < 3) {
+              const hp = drawNewPartner(true);
+              hp.love = 55;
+              await addPartnerFlow(hp);
+            }
+          } else {
+            setStage("FEVER END", `FEVER RUSH 終了（${finalStreak}連）`, "獲得した出玉（偏差値）と好感度で次の展開へ！");
+          }
+          S.feverStreak = 0;
         }
       }
     } else if (S.omen) {
@@ -4876,7 +4983,7 @@ html, body {
     S.devHistory.push(S.dev);
     updateUI();
 
-    if (!S.ended) await checkConfessionReady();
+    if (!S.ended) await checkPartnerProgression();
     if (!S.ended) await checkMenheraAwakening();
     if (!S.ended) await checkBurnoutDebuff();
     if (!S.ended) await checkStoryZones();
