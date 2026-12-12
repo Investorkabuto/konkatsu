@@ -1,0 +1,198 @@
+{
+  "style": "A+D",
+  "resolution": "320x320",
+  "items": [
+    {
+      "id": "m1",
+      "path": "assets/partners/m1.svg",
+      "label": "美咲（幼なじみ）",
+      "route": "male",
+      "tier": "C",
+      "webp_bytes": 25996
+    },
+    {
+      "id": "m2",
+      "path": "assets/partners/m2.svg",
+      "label": "彩花（看護師）",
+      "route": "male",
+      "tier": "B",
+      "webp_bytes": 17094
+    },
+    {
+      "id": "m3",
+      "path": "assets/partners/m3.svg",
+      "label": "莉子（IT広報）",
+      "route": "male",
+      "tier": "B",
+      "webp_bytes": 30706
+    },
+    {
+      "id": "m4",
+      "path": "assets/partners/m4.svg",
+      "label": "沙織（バリキャリ）",
+      "route": "male",
+      "tier": "A",
+      "webp_bytes": 26706
+    },
+    {
+      "id": "m5",
+      "path": "assets/partners/m5.svg",
+      "label": "麗華（外資コンサル）",
+      "route": "male",
+      "tier": "A",
+      "webp_bytes": 28426
+    },
+    {
+      "id": "m6",
+      "path": "assets/partners/m6.svg",
+      "label": "千尋（勤務女医）",
+      "route": "male",
+      "tier": "S",
+      "webp_bytes": 31466
+    },
+    {
+      "id": "m7",
+      "path": "assets/partners/m7.svg",
+      "label": "エレナ（社長令嬢）",
+      "route": "male",
+      "tier": "SS",
+      "webp_bytes": 34676
+    },
+    {
+      "id": "m8",
+      "path": "assets/partners/m8.svg",
+      "label": "華音（財閥令嬢）",
+      "route": "male",
+      "tier": "SSS",
+      "webp_bytes": 37812
+    },
+    {
+      "id": "m9",
+      "path": "assets/partners/m9.svg",
+      "label": "ひなた（保育士）",
+      "route": "male",
+      "tier": "C",
+      "webp_bytes": 25896
+    },
+    {
+      "id": "m10",
+      "path": "assets/partners/m10.svg",
+      "label": "真央（パティシエ）",
+      "route": "male",
+      "tier": "B",
+      "webp_bytes": 26126
+    },
+    {
+      "id": "m11",
+      "path": "assets/partners/m11.svg",
+      "label": "菜々子（国際線CA）",
+      "route": "male",
+      "tier": "A",
+      "webp_bytes": 25154
+    },
+    {
+      "id": "m12",
+      "path": "assets/partners/m12.svg",
+      "label": "葵（人気女優）",
+      "route": "male",
+      "tier": "SSS",
+      "webp_bytes": 28130
+    },
+    {
+      "id": "f1",
+      "path": "assets/partners/f1.svg",
+      "label": "翔太（幼なじみ）",
+      "route": "female",
+      "tier": "C",
+      "webp_bytes": 19866
+    },
+    {
+      "id": "f2",
+      "path": "assets/partners/f2.svg",
+      "label": "健太（堅実公務員）",
+      "route": "female",
+      "tier": "B",
+      "webp_bytes": 20376
+    },
+    {
+      "id": "f3",
+      "path": "assets/partners/f3.svg",
+      "label": "蓮（ITエンジニア）",
+      "route": "female",
+      "tier": "B",
+      "webp_bytes": 20648
+    },
+    {
+      "id": "f4",
+      "path": "assets/partners/f4.svg",
+      "label": "悠斗（大手商社）",
+      "route": "female",
+      "tier": "A",
+      "webp_bytes": 23208
+    },
+    {
+      "id": "f5",
+      "path": "assets/partners/f5.svg",
+      "label": "慶太（外資金融）",
+      "route": "female",
+      "tier": "A",
+      "webp_bytes": 24556
+    },
+    {
+      "id": "f6",
+      "path": "assets/partners/f6.svg",
+      "label": "隼人（開業医）",
+      "route": "female",
+      "tier": "S",
+      "webp_bytes": 24840
+    },
+    {
+      "id": "f7",
+      "path": "assets/partners/f7.svg",
+      "label": "龍馬（若手起業家）",
+      "route": "female",
+      "tier": "SS",
+      "webp_bytes": 24170
+    },
+    {
+      "id": "f8",
+      "path": "assets/partners/f8.svg",
+      "label": "凌（財閥御曹司）",
+      "route": "female",
+      "tier": "SSS",
+      "webp_bytes": 28966
+    },
+    {
+      "id": "f9",
+      "path": "assets/partners/f9.svg",
+      "label": "大輝（高校教師）",
+      "route": "female",
+      "tier": "C",
+      "webp_bytes": 27656
+    },
+    {
+      "id": "f10",
+      "path": "assets/partners/f10.svg",
+      "label": "拓海（レスキュー消防士）",
+      "route": "female",
+      "tier": "B",
+      "webp_bytes": 24574
+    },
+    {
+      "id": "f11",
+      "path": "assets/partners/f11.svg",
+      "label": "奏（カリスマ美容師）",
+      "route": "female",
+      "tier": "B",
+      "webp_bytes": 27558
+    },
+    {
+      "id": "f12",
+      "path": "assets/partners/f12.svg",
+      "label": "カイ（人気クリエイター）",
+      "route": "female",
+      "tier": "SSS",
+      "webp_bytes": 38118
+    }
+  ]
+}

@@ -49,6 +49,78 @@
       "category": "cutin_shuraba",
       "tier": "shuraba",
       "webp_bytes": 91232
+    },
+    {
+      "id": "hero_female_blue",
+      "path": "assets/cutins/hero_female_blue.svg",
+      "label": "女性主人公（期待度：青／水色ストライプスカーフ）",
+      "category": "hero_female",
+      "tier": "blue",
+      "webp_bytes": 92028
+    },
+    {
+      "id": "hero_female_gold_tiger",
+      "path": "assets/cutins/hero_female_gold_tiger.svg",
+      "label": "女性主人公（期待度：金／虎柄スカーフ）",
+      "category": "hero_female",
+      "tier": "gold_tiger",
+      "webp_bytes": 117294
+    },
+    {
+      "id": "cutin_tiger_revival",
+      "path": "assets/cutins/cutin_tiger_revival.svg",
+      "label": "虎柄逆転復活カットイン（お父さんやめて!!）",
+      "category": "cutin_revival",
+      "tier": "tiger",
+      "webp_bytes": 134776
+    },
+    {
+      "id": "cutin_wedding_rainbow",
+      "path": "assets/cutins/cutin_wedding_rainbow.svg",
+      "label": "結婚ゴールイン祝福カットイン（チャペル・レインボー）",
+      "category": "cutin_wedding",
+      "tier": "rainbow",
+      "webp_bytes": 120880
+    },
+    {
+      "id": "cutin_freeze_fever",
+      "path": "assets/cutins/cutin_freeze_fever.svg",
+      "label": "ロングフリーズ・モテ期無双FEVERカットイン",
+      "category": "cutin_freeze",
+      "tier": "rainbow",
+      "webp_bytes": 99966
+    },
+    {
+      "id": "cutin_reunion_phone",
+      "path": "assets/cutins/cutin_reunion_phone.svg",
+      "label": "40歳天井・同窓会再会＆運命の着信カットイン",
+      "category": "cutin_reunion",
+      "tier": "gold",
+      "webp_bytes": 96826
+    },
+    {
+      "id": "cutin_menhera_awake",
+      "path": "assets/cutins/cutin_menhera_awake.svg",
+      "label": "交際後メンヘラ豹変カットイン（裏モード突入）",
+      "category": "cutin_menhera",
+      "tier": "dark",
+      "webp_bytes": 82188
+    },
+    {
+      "id": "cutin_toxic_parents",
+      "path": "assets/cutins/cutin_toxic_parents.svg",
+      "label": "鬼実家・両親ダブル乱入カットイン（HELL MODE）",
+      "category": "cutin_parents",
+      "tier": "hell",
+      "webp_bytes": 97556
+    },
+    {
+      "id": "cutin_burnout_tired",
+      "path": "assets/cutins/cutin_burnout_tired.svg",
+      "label": "婚活疲れ・限界劣化モードカットイン",
+      "category": "cutin_burnout",
+      "tier": "debuff",
+      "webp_bytes": 80740
     }
   ]
 }

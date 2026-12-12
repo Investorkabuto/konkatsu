@@ -312,9 +312,9 @@ html, body {
   min-width: 0;
 }
 .p-avatar {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
   border-radius: 4px;
   overflow: hidden;
   background: #070a14;
@@ -457,8 +457,8 @@ html, body {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  opacity: 0.42;
-  filter: contrast(1.12) saturate(1.15);
+  opacity: 0.56;
+  filter: contrast(1.12) saturate(1.18);
 }
 #stage-art-wrap::after {
   content: "";
@@ -614,6 +614,105 @@ html, body {
 @keyframes modalSnap {
   from { opacity: 0; transform: scale(0.93); }
   to { opacity: 1; transform: scale(1); }
+}
+.choice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.choice-head-text {
+  min-width: 0;
+  flex: 1;
+}
+#choice-art-wrap {
+  display: none;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid var(--gold);
+  background: #060914;
+  box-shadow: 0 0 12px rgba(255,212,38,0.35);
+}
+#choice-art-wrap.wide {
+  flex: 0 0 82px;
+  width: 82px;
+  height: 48px;
+}
+#choice-art-wrap.show { display: block; }
+#choice-art-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+#end-visual-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 350px;
+  height: 112px;
+  margin: 4px 0 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,212,38,0.65);
+  box-shadow: 0 0 22px rgba(255,212,38,0.28);
+  background: #070a16;
+  display: none;
+}
+#end-visual-wrap.show { display: block; }
+#end-cutin-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+  filter: contrast(1.08) saturate(1.12);
+}
+#end-visual-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5,7,15,0.18) 0%, rgba(5,7,15,0.08) 55%, rgba(5,7,15,0.62) 100%);
+  pointer-events: none;
+}
+#end-partner-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 10, 22, 0.88);
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  padding: 3px 10px 3px 3px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.6);
+}
+#end-partner-badge.show { display: flex; }
+#end-partner-img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1.5px solid #00f0ff;
+  display: block;
+}
+#end-partner-name {
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.25;
+}
+#end-partner-name small {
+  display: block;
+  font-size: 9px;
+  color: var(--gold);
+  font-weight: 700;
 }
 .choice-kicker {
   font-size: 9.5px;
@@ -1441,6 +1540,25 @@ html, body {
   letter-spacing: 0.04em;
 }
 
+
+/* === v3.2 MENHERA & BURNOUT DEBUFF FX === */
+#monitor.burnout {
+  filter: saturate(0.45) contrast(0.92) brightness(0.88);
+  transition: filter 0.4s ease;
+}
+.p-card.menhera {
+  border-color: #d91cff !important;
+  box-shadow: 0 0 12px rgba(217,28,255,0.45), inset 0 0 12px rgba(217,28,255,0.22);
+}
+.p-card.menhera .p-avatar img {
+  filter: contrast(1.18) saturate(0.75) hue-rotate(-14deg);
+}
+.p-badge.menhera {
+  background: rgba(217,28,255,0.28);
+  color: #f4b8ff;
+  border: 1px solid #d91cff;
+}
+
 </style>
 </head>
 <body>
@@ -1459,7 +1577,7 @@ html, body {
       <div class="top-right">
         <span class="rem-pill">残<b id="ui-rem">62</b>G</span>
         <button class="hud-btn" id="btn-catalog-top" aria-label="図鑑">
-          <span>図鑑</span><span id="ui-cat-mini">0/16</span>
+          <span>図鑑</span><span id="ui-cat-mini">0/18</span>
         </button>
         <button class="hud-btn" id="btn-sound" aria-label="サウンド切替">
           <svg id="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
@@ -1486,8 +1604,13 @@ html, body {
 
       <!-- In-Monitor Choice Modal -->
       <div id="choice-box">
-        <div class="choice-kicker" id="choice-kicker">DESTINY BRANCH</div>
-        <div class="choice-title" id="choice-title">選択してください</div>
+        <div class="choice-head">
+          <div id="choice-art-wrap"><img id="choice-art-img" alt=""></div>
+          <div class="choice-head-text">
+            <div class="choice-kicker" id="choice-kicker">DESTINY BRANCH</div>
+            <div class="choice-title" id="choice-title">選択してください</div>
+          </div>
+        </div>
         <div class="choice-desc" id="choice-desc"></div>
         <div class="choice-list" id="choice-list"></div>
       </div>
@@ -1566,12 +1689,12 @@ html, body {
       <button class="gender-card active" data-gender="male">
         <div class="gender-thumb"><img src="assets/cutins/hero_male_blue.svg" alt="男性主人公"></div>
         <div class="gender-name">男性ルート</div>
-        <div class="gender-sub">幼なじみ・女医・財閥令嬢</div>
+        <div class="gender-sub">幼なじみ・CA・財閥・女優 全12名</div>
       </button>
       <button class="gender-card" data-gender="female">
         <div class="gender-thumb"><img src="assets/cutins/hero_female_rainbow.svg" alt="女性主人公"></div>
         <div class="gender-name">女性ルート</div>
-        <div class="gender-sub">幼なじみ・商社・御曹司</div>
+        <div class="gender-sub">幼なじみ・消防士・御曹司 全12名</div>
       </button>
     </div>
     <div class="machine-grid">
@@ -1591,7 +1714,7 @@ html, body {
     <button class="primary-cta" id="btn-start">PLAY START — 18歳から挑戦</button>
     <button class="secondary-cta" id="btn-open-catalog">ENDING & PREMIERE 図鑑</button>
     <div class="start-records">
-      <div class="rec-box"><div class="rec-k">図鑑コンプ</div><div class="rec-v" id="rec-cat">0 / 16</div></div>
+      <div class="rec-box"><div class="rec-k">図鑑コンプ</div><div class="rec-v" id="rec-cat">0 / 18</div></div>
       <div class="rec-box"><div class="rec-k">最高偏差値</div><div class="rec-v" id="rec-dev">45.0</div></div>
       <div class="rec-box"><div class="rec-k">総プレイ</div><div class="rec-v" id="rec-plays">0回</div></div>
     </div>
@@ -1600,6 +1723,13 @@ html, body {
   <!-- ENDING OVERLAY -->
   <div class="modal-overlay" id="ending-overlay">
     <div class="end-badge" id="end-badge">ENDING</div>
+    <div id="end-visual-wrap">
+      <img id="end-cutin-img" alt="エンディング演出">
+      <div id="end-partner-badge">
+        <img id="end-partner-img" alt="">
+        <div id="end-partner-name"></div>
+      </div>
+    </div>
     <div class="end-epithet" id="end-epithet" style="display:none;"></div>
     <div class="end-title" id="end-title">生涯ダイジェスト</div>
     <div class="digest-box" id="digest-box"></div>
@@ -1612,8 +1742,8 @@ html, body {
   <!-- CATALOG OVERLAY -->
   <div class="modal-overlay" id="catalog-overlay">
     <div class="end-badge">ENDING CATALOG</div>
-    <div class="end-title" id="catalog-title">エンディング図鑑（全16種）</div>
-    <div class="cat-tabs"><button class="cat-tab active" data-cattab="endings">エンディング (16)</button><button class="cat-tab" data-cattab="premieres">プレミア演出 (8)</button></div>
+    <div class="end-title" id="catalog-title">エンディング図鑑（全18種）</div>
+    <div class="cat-tabs"><button class="cat-tab active" data-cattab="endings">エンディング (18)</button><button class="cat-tab" data-cattab="premieres">プレミア演出 (10)</button></div>
     <div class="catalog-grid" id="catalog-grid"></div>
     <button class="secondary-cta" id="btn-close-catalog">閉じる</button>
   </div>
@@ -1626,41 +1756,22 @@ html, body {
     male_blue: "assets/cutins/hero_male_blue.svg",
     male_gold: "assets/cutins/hero_male_gold_tiger.svg",
     male_rainbow: "assets/cutins/hero_male_rainbow.svg",
+    female_blue: "assets/cutins/hero_female_blue.svg",
+    female_gold: "assets/cutins/hero_female_gold_tiger.svg",
     female_rainbow: "assets/cutins/hero_female_rainbow.svg",
     father: "assets/cutins/cutin_father_red_tiger.svg",
-    shuraba: "assets/cutins/cutin_shuraba_phone.svg"
+    shuraba: "assets/cutins/cutin_shuraba_phone.svg",
+    tiger_revival: "assets/cutins/cutin_tiger_revival.svg",
+    wedding: "assets/cutins/cutin_wedding_rainbow.svg",
+    freeze: "assets/cutins/cutin_freeze_fever.svg",
+    reunion: "assets/cutins/cutin_reunion_phone.svg",
+    menhera: "assets/cutins/cutin_menhera_awake.svg",
+    toxic_parents: "assets/cutins/cutin_toxic_parents.svg",
+    burnout: "assets/cutins/cutin_burnout_tired.svg"
   };
   // Preload cut-in assets silently
   Object.values(CUTINS).forEach(src => { const img = new Image(); img.src = src; });
 
-  /* ========== STYLIZED ANIME SILHOUETTE AVATARS (NO EMOJIS) ========== */
-  function makeAvatarSVG(gender, idx, tier) {
-    const palettes = [
-      ["#00f0ff", "#ff1f8f"],
-      ["#ff1f8f", "#ffd426"],
-      ["#ffd426", "#00f0ff"],
-      ["#b84dff", "#00f0ff"],
-      ["#ff4b6e", "#ffd426"],
-      ["#22f58a", "#00f0ff"],
-      ["#ffd426", "#ff1f8f"],
-      ["#00f0ff", "#ffd426"]
-    ];
-    const [c1, c2] = palettes[idx % palettes.length];
-    const id = `av_${gender}_${idx}`;
-    if (gender === "male") {
-      // Female partner silhouettes for male protagonist
-      const hairs = [
-        "M14 48 C12 24, 22 10, 32 10 C42 10, 52 24, 50 48 C46 42, 44 34, 42 28 C37 22, 27 22, 22 28 C20 34, 18 42, 14 48 Z",
-        "M12 52 C11 22, 21 9, 32 9 C43 9, 53 22, 52 52 L44 50 C46 36, 44 26, 39 22 C34 19, 30 19, 25 22 C20 26, 18 36, 20 50 Z",
-        "M16 44 C14 20, 22 10, 32 10 C42 10, 50 20, 48 44 L44 38 C43 26, 38 20, 32 20 C26 20, 21 26, 20 38 Z"
-      ];
-      const hair = hairs[idx % hairs.length];
-      return `<svg viewBox="0 0 64 64"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" fill="#090d1b"/><circle cx="32" cy="30" r="24" fill="url(#${id})" opacity="0.16"/><path d="${hair}" fill="url(#${id})"/><ellipse cx="32" cy="31" rx="10" ry="12" fill="#0b0f1e" stroke="url(#${id})" stroke-width="2"/><path d="M16 62 C18 49, 24 45, 32 45 C40 45, 46 49, 48 62 Z" fill="url(#${id})" opacity="0.88"/><text x="58" y="13" text-anchor="end" font-size="9" font-weight="900" fill="${c1}">${tier}</text></svg>`;
-    } else {
-      // Male partner silhouettes for female protagonist
-      return `<svg viewBox="0 0 64 64"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" fill="#090d1b"/><circle cx="32" cy="30" r="24" fill="url(#${id})" opacity="0.16"/><path d="M18 32 C17 16, 24 9, 34 10 C44 10, 48 18, 46 31 L42 23 C36 20, 26 20, 21 25 Z" fill="url(#${id})"/><ellipse cx="32" cy="31" rx="10" ry="11.5" fill="#0b0f1e" stroke="url(#${id})" stroke-width="2"/><path d="M12 62 C15 47, 23 44, 32 44 C41 44, 49 47, 52 62 Z" fill="url(#${id})" opacity="0.88"/><polygon points="32,45 29,56 32,61 35,56" fill="#090d1b"/><text x="58" y="13" text-anchor="end" font-size="9" font-weight="900" fill="${c1}">${tier}</text></svg>`;
-    }
-  }
 
   /* ========== AUTHENTIC HIGH-GLOSS PACHISLOT 6 SYMBOLS (NO LABELS) ========== */
   const SYMBOLS = {
@@ -1942,6 +2053,62 @@ html, body {
               ]
             },
             father: { title: "財閥当主（ラスボス）", quote: "「一族の血筋を汚すわけにはいかん!! 身の程を知れ!!」", weak: "all" }
+          },
+          {
+            id: "m9", idx: 8, name: "ひなた", role: "保育士", reqDev: 52, tier: "C", style: "work",
+            hook: "子ども好きで温かいが、実家の保育園を継ぐか悩んでいる",
+            step1: "「わっ、助かりました！」公園で園児と遊ぶひなたの太陽みたいな笑顔に一目惚れ！",
+            step2: {
+              title: "ひなた・実家の園を継ぐ決断",
+              desc: "「地元に戻って実家の保育園を手伝ってほしいって言われてるの…」不安そうな瞳が揺れる。",
+              opts: [
+                { value: "a", label: "「俺も一緒に地元で支えるよ」と寄り添う", sub: "好感度+32%＆親父戦が大幅軟化！", style: "hot" },
+                { value: "b", label: "「今の園でもう少し夢を追おう」と背中を押す", sub: "攻略ライン-3＆全ステ+3" }
+              ]
+            },
+            father: { title: "地元保育園の園長父", quote: "「ひなたの笑顔を曇らせる男は許さん！子ども好きの誠実さを見せろ!!」", weak: "com" }
+          },
+          {
+            id: "m10", idx: 9, name: "真央", role: "パティシエ", reqDev: 57, tier: "B", style: "work",
+            hook: "自分のケーキ屋を持つ夢に一直線な職人気質",
+            step1: "「新作の試食、感想聞かせて！」甘い香りと真っ直ぐな情熱を持つ真央と急接近！",
+            step2: {
+              title: "真央・独立開業の資金壁",
+              desc: "「念願の自分の店を出したいけど、資金も時間も足りなくて…」厨房で悔しそうに呟く。",
+              opts: [
+                { value: "a", label: "「開業資金と経営計画、俺に任せろ！」", sub: "経済力アピール！好感度+30%＆攻略ライン-3", style: "hot" },
+                { value: "b", label: "「毎晩試作に付き合うよ」と隣で支える", sub: "好感度+28%＆親父戦軟化" }
+              ]
+            },
+            father: { title: "頑固な和菓子職人父", quote: "「甘い言葉はいらん！真央の夢を本気で支える覚悟はあるのか!?」", weak: "eco" }
+          },
+          {
+            id: "m11", idx: 10, name: "菜々子", role: "国際線CA", reqDev: 65, tier: "A", style: "party",
+            hook: "世界を飛び回る華やかさの裏で、時差と孤独を抱えている",
+            step1: "「フライト帰りの一杯、最高ね」空港ラウンジで洗練された菜々子と意気投合！",
+            step2: {
+              title: "菜々子・時差すれ違いの夜",
+              desc: "「またすれ違いだね…私といても寂しい思いさせるだけかな」海外ステイ先から弱気な着信。",
+              opts: [
+                { value: "a", label: "「帰国便、空港まで迎えに行くよ！」", sub: "好感度+32%＆親父戦軟化（包容力が刺さる）", style: "hot" },
+                { value: "b", label: "「俺も休みを合わせて現地へ飛ぶ！」", sub: "魅力アピール！攻略ライン-4＆好感度+28%" }
+              ]
+            },
+            father: { title: "元パイロットの厳格父", quote: "「空の女を預けるんだ！ブレない度胸と華を見せてみろ!!」", weak: "cha" }
+          },
+          {
+            id: "m12", idx: 11, name: "葵", role: "人気女優", reqDev: 78, tier: "SSS", style: "app",
+            hook: "週刊誌スクープの重圧の中、素の自分を受け止める相手を探している",
+            step1: "「サングラス越しでも気づいたの、あなたが初めて」隠れ家バーで人気女優・葵と極秘の出会い！",
+            step2: {
+              title: "葵・週刊誌スクープ危機!!",
+              desc: "「まずい、店の外に週刊誌のカメラが…!! 今出たら大炎上するわ！」緊迫の瞬間！",
+              opts: [
+                { value: "a", label: "堂々とエスコートして正面突破宣言!!", sub: "総合偏差値勝負！成功で攻略ライン-5＆ライバル撃破", style: "hot" },
+                { value: "b", label: "裏口から葵の手を引いて二人で逃げる!!", sub: "好感度+35%＆親父戦の『虎柄復活率』大幅UP!!", style: "risk" }
+              ]
+            },
+            father: { title: "大手芸能プロ社長（親代わり）", quote: "「葵のキャリアを潰す気か!! スキャンダルに耐える器があるのか!!」", weak: "all" }
           }
         ],
         female: [
@@ -2056,6 +2223,62 @@ html, body {
               ]
             },
             father: { title: "財閥当主（ラスボス）", quote: "「我が一族の跡取りを惑わすとは!! 決して認めん!!」", weak: "all" }
+          },
+          {
+            id: "f9", idx: 8, name: "大輝", role: "高校教師", reqDev: 52, tier: "C", style: "work",
+            hook: "生徒思いの熱血漢だが、地元校への転勤話で迷っている",
+            step1: "「あ、忘れ物ですよ！」真っ直ぐで爽やかな高校教師・大輝と自然な会話が弾む。",
+            step2: {
+              title: "大輝・地元校への異動打診",
+              desc: "「母校から戻ってこないかって話があって…君と離れるのは嫌なんだけど」真剣な眼差し。",
+              opts: [
+                { value: "a", label: "「私も一緒について行くよ」と微笑む", sub: "好感度+32%＆親父戦が大幅軟化！", style: "hot" },
+                { value: "b", label: "「遠距離でも応援する！」と背中を押す", sub: "攻略ライン-3＆全ステ+3" }
+              ]
+            },
+            father: { title: "元熱血体育教師の父", quote: "「大輝の情熱を一番近くで支えられる覚悟はあるか!!」", weak: "com" }
+          },
+          {
+            id: "f10", idx: 9, name: "拓海", role: "レスキュー消防士", reqDev: 57, tier: "B", style: "work",
+            hook: "頼れる肉体派だが、危険な現場で心配をかけたくない本音がある",
+            step1: "「大丈夫、俺に任せて！」鍛え抜かれた頼もしい消防士・拓海と頼れる出会い！",
+            step2: {
+              title: "拓海・大規模出動の夜",
+              desc: "「危険な仕事だから、結婚したら心配ばかりかけるかもな…」少し寂しそうに笑う。",
+              opts: [
+                { value: "a", label: "「誰かを守る拓海が誇りだよ」と抱きしめる", sub: "好感度+32%＆親父戦軟化！", style: "hot" },
+                { value: "b", label: "「だから絶対無事で帰ってきてね」と約束", sub: "攻略ライン-3＆好感度+26%" }
+              ]
+            },
+            father: { title: "元消防隊長の鬼父", quote: "「命を張る男の妻は生半可じゃ務まらんぞ!! 肝っ玉を見せろ!!」", weak: "cha" }
+          },
+          {
+            id: "f11", idx: 10, name: "奏", role: "カリスマ美容師", reqDev: 61, tier: "B", style: "party",
+            hook: "SNSフォロワー10万人の裏で『完璧な見た目』のプレッシャーに疲れている",
+            step1: "「君、絶対もっと綺麗になるよ」表参道の人気美容師・奏の距離感にドキッとする！",
+            step2: {
+              title: "奏・SNS炎上と本音",
+              desc: "「いつもカッコよくいなきゃって疲れたな…君の前だけはオフでいたい」",
+              opts: [
+                { value: "a", label: "「素の奏が一番好きだよ」と受け止める", sub: "本音解放！攻略ライン-4＆好感度+30%", style: "hot" },
+                { value: "b", label: "「二人で新しいトレンド作ろう！」と鼓舞", sub: "魅力＋経済力UP＆好感度+26%" }
+              ]
+            },
+            father: { title: "老舗理容室の頑固父", quote: "「流行り廃りの世界だ！奏を地に足つかせてくれる相手なのか!?」", weak: "eco" }
+          },
+          {
+            id: "f12", idx: 11, name: "カイ", role: "人気クリエイター", reqDev: 78, tier: "SSS", style: "app",
+            hook: "熱愛報道と炎上の狭間で『裏切らない唯一の味方』を探している",
+            step1: "「俺の素顔、誰にも言わないでね」配信界のトップスター・カイと秘密の出会い！",
+            step2: {
+              title: "カイ・熱愛スクープ炎上危機!!",
+              desc: "「ヤバい、ツーショットがリークされそうだ…！どうする、隠すか、公表するか!?」",
+              opts: [
+                { value: "a", label: "「堂々と公表して味方につけよう！」", sub: "総合偏差値勝負！成功で攻略ライン-5＆ライバル撃破", style: "hot" },
+                { value: "b", label: "「炎上しても私がずっと隣にいる！」", sub: "好感度+35%＆親父戦の『虎柄復活率』大幅UP!!", style: "risk" }
+              ]
+            },
+            father: { title: "大手事務所のプロデューサー父", quote: "「カイのブランドを傷つけるわけにはいかん!! 覚悟を見せろ!!」", weak: "all" }
           }
         ]
       },
@@ -2074,13 +2297,17 @@ html, body {
         { id: "speed_婚", title: "24歳以下・電撃スピード婚", desc: "第1幕のうちに最速ゴールイン！" },
         { id: "reunion", title: "タイムカプセル再会劇", desc: "序盤に離れた幼なじみと終盤に劇的再会！" },
         { id: "comeback", title: "全破局からの大逆転", desc: "全員にブロックされたどん底から結婚！" },
-        { id: "zaibatsu_clear", title: "財閥ラスボス制覇", desc: "SSSランク財閥パートナーとゴールイン！" }
+        { id: "zaibatsu_clear", title: "財閥ラスボス制覇", desc: "SSSランク財閥パートナーとゴールイン！" },
+        { id: "menhera_clear", title: "束縛メンヘラ完全攻略", desc: "交際後に豹変したメンヘラ相手を受け止め切って結婚！" },
+        { id: "hell_parents", title: "鬼実家HELLモード撃破", desc: "両親ダブル乱入の超ハードバトルを突破！" }
       ],
       endings: [
         { id: "zaibatsu", title: "財閥玉の輿婚", badge: "SSS LEGEND", desc: "圧倒的な婚活偏差値で最上位クラスの財閥パートナーとゴールイン！人生完全勝利！" },
         { id: "hispec", title: "ハイスペ逆転婚", badge: "SS VICTORY", desc: "高嶺の花だったハイスペック相手を見事攻略！羨望の眼差しを浴びる結婚！" },
         { id: "noriae", title: "略奪・乗り換え玉の輿婚", badge: "SS DRAMATIC", desc: "浮気ATの修羅場を紙一重でかわし、より格上の相手へ電撃乗り換えゴールイン！" },
         { id: "tiger_revival", title: "虎柄奇跡の逆転婚", badge: "S MIRACLE", desc: "相手の父親の猛反対を『お父さんやめて!!』の奇跡で覆した伝説の結婚！" },
+        { id: "hell_parents_clear", title: "鬼実家完全制覇婚", badge: "SS HELL CLEAR", desc: "まさかの両親ダブル乱入（HELL MODE）を正面突破！最強の絆を証明した伝説婚！" },
+        { id: "menhera_love", title: "愛が重すぎる束縛婚", badge: "S CHAOS", desc: "交際後に豹変した激重メンヘラを逃げずに愛し抜いた！通知は1日100通だが幸せ（？）な結婚！" },
         { id: "father_clear", title: "親父撃破・感動ゴールイン", badge: "S CLEAR", desc: "立ちはだかる相手の父親を3Gバトルで正面突破！盛大な祝福に包まれて結婚成立！" },
         { id: "comeback_affair", title: "修羅場全破局からの逆転婚", badge: "S COMEBACK", desc: "一度は浮気バレで全てを失いながらも、泥臭く這い上がって掴み取った奇跡の結婚！" },
         { id: "reunion_love", title: "タイムカプセル復縁婚", badge: "S REUNION", desc: "第1幕で背中を押した幼なじみと時を経て劇的再会！回り道の果てに結ばれた運命の結婚！" },
@@ -2233,6 +2460,9 @@ html, body {
       fatherCrushed: false,
       outLeagueFails: 0,
       switchedPartner: false,
+      burnout: false,
+      burnoutTriggered: false,
+      menheraTriggered: false,
       flags: {
         pure_bond: false,
         childhood_promise: false,
@@ -2348,7 +2578,11 @@ html, body {
   }
 
   function getHeroArt(tier) {
-    if (S.gender === "female") return CUTINS.female_rainbow;
+    if (S.gender === "female") {
+      if (tier === "rainbow") return CUTINS.female_rainbow;
+      if (tier === "gold" || tier === "red") return CUTINS.female_gold;
+      return CUTINS.female_blue;
+    }
     if (tier === "rainbow") return CUTINS.male_rainbow;
     if (tier === "gold" || tier === "red") return CUTINS.male_gold;
     return CUTINS.male_blue;
@@ -2472,10 +2706,12 @@ html, body {
       } else {
         const ready = !p.dating && p.love >= 100 && p.ev >= 2;
         const inDanger = S.phase === "AFFAIR" && p.risk >= 60;
-        div.className = "p-card" + (p.dating ? " dating" : "") + (ready ? " ready" : "") + (inDanger ? " danger" : "");
+        div.className = "p-card" + (p.dating ? " dating" : "") + (ready ? " ready" : "") + (inDanger ? " danger" : "") + (p.menhera ? " menhera" : "");
         const devOk = S.dev >= p.reqDev - 3;
-        const badgeHtml = p.dating
-          ? `<span class="p-badge honmei">本命</span>`
+        const badgeHtml = p.menhera
+          ? `<span class="p-badge menhera">束縛中</span>`
+          : p.dating
+            ? `<span class="p-badge honmei">本命</span>`
           : ready
             ? `<span class="p-badge ready">告白OK</span>`
             : p.ev === 1
@@ -2486,7 +2722,7 @@ html, body {
           : "";
         div.innerHTML = `
           <div class="p-top">
-            <div class="p-avatar">${makeAvatarSVG(S.gender, p.idx, p.tier)}</div>
+            <div class="p-avatar" style="position:relative;"><img src="assets/partners/${p.id}.svg" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;display:block;"><span style="position:absolute;bottom:0;right:0;background:rgba(5,8,18,0.86);color:#ffd426;font-size:8px;font-weight:900;padding:0 3px;line-height:1.2;">${p.tier}</span></div>
             <div class="p-info">
               <div class="p-name-row">
                 <span class="p-name">${p.name}</span>
@@ -2530,7 +2766,7 @@ html, body {
     elSpins.textContent = String(S.spinTotal).padStart(2, "0");
     elBr.textContent = S.branchCount;
 
-    elMonitor.className = "";
+    elMonitor.className = S.burnout ? "burnout" : "";
     elPhase.className = "phase-pill";
     elLedRing.setAttribute("class", "led-ring-svg");
 
@@ -2610,12 +2846,20 @@ html, body {
   }
 
   /* ========== CHOICE MODAL ========== */
-  function askChoice(kicker, title, desc, options) {
+  function askChoice(kicker, title, desc, options, artSrc = null) {
     stopAuto();
     S.waitingChoice = true;
     S.branchCount++;
     updateUI();
     return new Promise(resolve => {
+      const artWrap = $("choice-art-wrap");
+      const artImg = $("choice-art-img");
+      if (artSrc && artWrap && artImg) {
+        artImg.src = artSrc;
+        artWrap.className = "show" + (artSrc.includes("assets/cutins/") ? " wide" : "");
+      } else if (artWrap) {
+        artWrap.className = "";
+      }
       elChoiceKicker.textContent = `${kicker} — BRANCH 0${S.branchCount}`;
       elChoiceTitle.textContent = title;
       elChoiceDesc.textContent = desc;
@@ -2683,7 +2927,7 @@ html, body {
     if (S.partners.length < 3) {
       S.partners.push(newP);
       addDigest(`${newP.name}（${newP.role}）と出会った`, 2);
-      setStage("STEP 1 — ENCOUNTER", `${newP.name}（${newP.role}）と出会い!!`, `${newP.step1}`, { kickerCls: "hot", titleCls: "gold" });
+      setStage("STEP 1 — ENCOUNTER", `${newP.name}（${newP.role}）と出会い!!`, `${newP.step1}`, { kickerCls: "hot", titleCls: "gold", artSrc: `assets/partners/${newP.id}.svg` });
       addToast(`+${newP.name} 候補追加!`, "love");
       updateUI();
       return;
@@ -2699,7 +2943,8 @@ html, body {
       "SLOT FULL (3/3)",
       `${newP.name}（${newP.role}・要偏${newP.reqDev}）と出会った！`,
       `${newP.step1} 誰かと入れ替えますか？`,
-      opts
+      opts,
+      `assets/partners/${newP.id}.svg`
     );
     if (pickIdx >= 0) {
       const removed = S.partners[pickIdx];
@@ -2724,7 +2969,8 @@ html, body {
       `STEP 2 — ${p.name}の本音`,
       s2.title,
       `${s2.desc}（裏フック：${p.hook}）`,
-      s2.opts
+      s2.opts,
+      `assets/partners/${p.id}.svg`
     );
     p.ev = 2;
     // Apply tailored story outcome per character/choice
@@ -2931,7 +3177,7 @@ html, body {
             await runPartnerStep2(p);
           } else {
             p.love = clamp(p.love + rand(22, 30), 0, 100);
-            setStage("DATE CLEAR!!", `${p.name}と距離が急接近!!`, `「一緒にいると落ち着くね」好感度が一気に上昇！（現在 ${p.love}%）`, { kickerCls: "hot", titleCls: "gold" });
+            setStage("DATE CLEAR!!", `${p.name}と距離が急接近!!`, `「一緒にいると落ち着くね」好感度が一気に上昇！（現在 ${p.love}%）`, { kickerCls: "hot", titleCls: "gold", artSrc: `assets/partners/${p.id}.svg` });
             addToast(`${p.name} 好感度大UP!!`, "love");
           }
         }
@@ -2971,7 +3217,8 @@ html, body {
       [
         { value: "go", label: `${ready.name}に告白する！`, sub: diff < -4 ? "警告: 格上相手！偏差値不足で撃沈リスク大" : "成功すれば交際フェーズへ発展！", style: "hot" },
         { value: "wait", label: "もう少し偏差値を上げてから", sub: "好感度90%で待機し、ステータスを伸ばす" }
-      ]
+      ],
+      `assets/partners/${ready.id}.svg`
     );
     if (ans === "wait") {
       ready.love = 90;
@@ -2996,7 +3243,8 @@ html, body {
             { value: "speed", label: "今すぐ電撃プロポーズ勝負!!", sub: "成功すれば24歳以下限定『電撃スピード婚』＆親父バトルへ！", style: "hot" },
             { value: "dating", label: "一途・交際フェーズへ（安定）", sub: "他候補を整理し、誠実に純愛ルートを歩む" },
             { value: "affair", label: "浮気・同時進行ATへ（ハイリスク）", sub: "偏差値爆伸び＆格上乗り換え狙い！ただし修羅場の危険", style: "risk" }
-          ]
+          ],
+          `assets/partners/${ready.id}.svg`
         );
         S.doneZones.b3 = true;
         if (fast === "speed") {
@@ -3023,7 +3271,8 @@ html, body {
           [
             { value: "dating", label: "一途・交際フェーズへ（安定ルート）", sub: "他候補を整理し純愛補正を貯め、誠実に結婚を目指す", style: "hot" },
             { value: "affair", label: "浮気・同時進行ATへ（ハイリスク）", sub: "ステータス爆伸び＆格上乗り換え狙い！ただし修羅場バレの危険", style: "risk" }
-          ]
+          ],
+          `assets/partners/${ready.id}.svg`
         );
         if (mode === "dating") {
           S.phase = "DATING";
@@ -3077,7 +3326,8 @@ html, body {
         { value: "honest", label: "誠実に謝罪し1人に絞る", sub: "成功率高（80%）／浮気AT終了・一途へ復帰", style: "hot" },
         { value: "lie", label: "巧妙な言い訳で完全回避を狙う", sub: `コミュ力勝負（成功率 ${clamp(32 + S.com, 35, 84)}%）／浮気AT継続＆偏差値UP`, style: "risk" },
         { value: "money", label: "高級ディナー＆プレゼントで鎮火", sub: `経済力55以上なら85%突破（現在 ${Math.round(S.eco)}）` }
-      ]
+      ],
+      CUTINS.shuraba
     );
     let ok = false;
     if (act === "honest") ok = Math.random() < 0.80;
@@ -3117,6 +3367,77 @@ html, body {
     updateUI();
   }
 
+
+  /* ========== POST-DATING MENHERA TWIST & BURNOUT DEBUFF ========== */
+  async function checkMenheraAwakening() {
+    if (S.ended || S.menheraTriggered || S.phase === "FEVER" || S.phase === "FATHER_BATTLE") return;
+    const dating = S.partners.find(p => p.dating && !p.menhera);
+    if (!dating) return;
+    const prob = S.machineId === "wave" ? 0.14 : 0.085;
+    if (Math.random() >= prob) return;
+    S.menheraTriggered = true;
+    AudioFX.alarm();
+    await showCutin({
+      title: "交際後・本性発覚!!",
+      sub: `${dating.name}「ねぇ、さっきの既読から3分経ったけど…今どこで誰といるの？」`,
+      bgClass: "shuraba-bg",
+      imgSrc: CUTINS.menhera,
+      duration: 1850
+    });
+    const ans = await askChoice(
+      "DARK MODE — メンヘラ豹変!!",
+      `${dating.name}が交際後に激重メンヘラへ豹変!!`,
+      "見た目はそのままなのに愛が重すぎる…！受け止めてハードモードに挑むか、今すぐ逃げるか？",
+      [
+        { value: "stay", label: "逃げずに愛で受け止める（束縛ハードモード）", sub: "ハズレ時に束縛ダメージ発生！ただし結婚でレア『束縛婚』解放！", style: "risk" },
+        { value: "run", label: "恐怖を感じて即お別れする", sub: "関係解消（メンタル消耗：魅力-4・コミュ-4）" }
+      ],
+      CUTINS.menhera
+    );
+    if (ans === "stay") {
+      dating.menhera = true;
+      setStage("MENHERA MODE", `${dating.name}・束縛ハードモード突入!!`, "「ずっと位置情報オンにしてね♡」ハズレ目でメンタル＆財布が削られる！", { kickerCls: "danger", titleCls: "magenta" });
+      addDigest(`${dating.name}が交際後にメンヘラ豹変！逃げずに受け止めた`, 4);
+      addToast("束縛ハードモード突入!!", "neg");
+    } else {
+      S.partners = S.partners.filter(p => p.id !== dating.id);
+      if (!S.partners.some(p => p.dating)) S.phase = "EXPLORE";
+      S.cha = Math.max(15, S.cha - 4);
+      S.com = Math.max(15, S.com - 4);
+      setStage("ESCAPE", `${dating.name}と決別…`, "激しい束縛からなんとか逃げ切った…しかし心に深い傷が残った。", { kickerCls: "danger" });
+      addDigest(`${dating.name}のメンヘラ豹変に耐えきれず破局`, 4);
+      addToast("メンヘラ破局…", "neg");
+    }
+    updateUI();
+  }
+
+  async function checkBurnoutDebuff() {
+    if (S.ended || S.burnout || S.burnoutTriggered || S.age < 32 || S.phase === "FEVER" || S.phase === "FATHER_BATTLE") return;
+    if (S.dev < 50 || S.outLeagueFails >= 2 || S.allBreakupHappened) {
+      S.burnout = true;
+      S.burnoutTriggered = true;
+      AudioFX.miss();
+      await showCutin({
+        title: "婚活疲れ・限界劣化モード!!",
+        sub: "既読スルーと出費の連続でメンタル限界…画面がくすみ魅力が落ちやすくなった！FEVERで垢抜け復活しろ！",
+        bgClass: "shuraba-bg",
+        imgSrc: CUTINS.burnout,
+        duration: 1850
+      });
+      addDigest("30代の壁で『婚活疲れ・限界劣化モード』に陥る…", 4);
+      addToast("婚活疲れモード…(FEVERで復活!)", "neg");
+      updateUI();
+    }
+  }
+
+  function recoverBurnout(reason) {
+    if (!S.burnout) return;
+    S.burnout = false;
+    S.eco += 5; S.cha += 6; S.com += 5;
+    addToast(`★垢抜け大復活!! (${reason})`, "love");
+    addDigest(`${reason}をきっかけに婚活疲れから劇的垢抜け復活！`, 4);
+  }
+
   /* ========== AGE ZONES & STORY MILESTONES (4 ACTS) ========== */
   async function checkStoryZones() {
     if (S.ended || S.phase === "FEVER" || S.phase === "FATHER_BATTLE") return;
@@ -3132,7 +3453,8 @@ html, body {
           { value: "party", label: "合コン・紹介パーティ", sub: "バランス型＋コミュ力+6（華やかな相手が出やすい）" },
           { value: "app", label: "マッチングアプリ課金", sub: "ハイスペ出現率UP＋魅力+6（トラブルもやや増）", style: "risk" },
           { value: "work", label: "職場・地元つながり", sub: "堅実・幼なじみ系が出やすく経済力+5", style: "hot" }
-        ]
+        ],
+        getHeroArt("blue")
       );
       S.meetStyle = v;
       if (v === "party") S.com += 6;
@@ -3158,7 +3480,8 @@ html, body {
         "ACT 2 — 25歳 結婚ラッシュゾーン",
         "親友の結婚式ラッシュ到来！ご祝儀貧乏で焦燥ON！",
         "「次は君の番だね！」二次会で刺激を受けた。20代中盤の戦略を決めろ！",
-        opts
+        opts,
+        getHeroArt("gold")
       );
       S.stateMode = "HIGH";
       S.stateLeft = 6;
@@ -3197,7 +3520,8 @@ html, body {
           { value: "career", label: "仕事で勝負をかけ年収大幅UP", sub: "経済力+12で偏差値を一気に引き上げる！", style: "hot" },
           { value: "new", label: "ハイスペ紹介ルートに飛び込む", sub: "S〜SSSランクの新規候補と即出会い！", style: "risk" },
           { value: "fever", label: "覚悟のイメチェン（逆転FEVER抽選）", sub: "45%で婚活FEVER RUSH突入！ハズレでも魅力+6" }
-        ]
+        ],
+        S.burnout ? CUTINS.burnout : getHeroArt("gold")
       );
       if (v === "career") {
         S.eco += 12;
@@ -3229,7 +3553,7 @@ html, body {
           title: "40歳天井・奇跡の同窓会再会!!",
           sub: `${ch.name}「覚えてる？あの時、背中を押してくれたこと…」運命の復縁チャンス!!`,
           bgClass: "tiger",
-          imgSrc: getHeroArt("gold"),
+          imgSrc: CUTINS.reunion,
           duration: 1850
         });
         const ans = await askChoice(
@@ -3239,7 +3563,8 @@ html, body {
           [
             { value: "reunion", label: `${ch.name}へ運命のプロポーズ!!`, sub: "親父バトル突破でレア『タイムカプセル復縁婚』確定！", style: "hot" },
             { value: "add", label: "候補に加えてラストスパートへ", sub: "現在の本命と並行して最後まで粘る" }
-          ]
+          ],
+          CUTINS.reunion
         );
         if (ans === "reunion") {
           await startProposalFlow(ch, false, true);
@@ -3258,7 +3583,7 @@ html, body {
           title: "40歳天井・ラストチャンス発動!!",
           sub: "諦めるのはまだ早い！最後の運命の出会いが訪れる!!",
           bgClass: "blue-bg",
-          imgSrc: getHeroArt("gold"),
+          imgSrc: CUTINS.reunion,
           duration: 1500
         });
         const np = drawNewPartner(true);
@@ -3295,7 +3620,8 @@ html, body {
         "ACT 4 — FINAL DECISION",
         "40歳到達！いよいよ結婚への最終決断！",
         "ここでプロポーズに踏み切るか、残り回転でさらに出玉を積むか選択！",
-        opts
+        opts,
+        best ? `assets/partners/${best.id}.svg` : CUTINS.reunion
       );
       if (v === "propose") {
         await startProposalFlow(best, false);
@@ -3323,16 +3649,19 @@ html, body {
       return;
     }
 
-    // 78% Father Cut-in -> 3G Interactive Slot Battle CZ!
-    if (Math.random() < 0.78) {
+    // 80% Father or HELL Double Parents Cut-in -> 3G Interactive Slot Battle CZ!
+    if (Math.random() < 0.80) {
       AudioFX.alarm();
       const f = target.father;
+      const isHell = Math.random() < ((target.tier === "S" || target.tier === "SS" || target.tier === "SSS") ? 0.38 : 0.24);
       await showCutin({
-        title: `相手の父親 乱入!!`,
-        sub: `${f.title}：${f.quote}`,
+        title: isHell ? `鬼実家・両親ダブル乱入!! (HELL)` : `相手の父親 乱入!!`,
+        sub: isHell
+          ? `「ちょっと待て!! 母さんも納得してないぞ!!」まさかの両親タッグで突然ハードモード突入!!`
+          : `${f.title}：${f.quote}`,
         bgClass: "shuraba-bg",
-        imgSrc: CUTINS.father,
-        duration: 1900
+        imgSrc: isHell ? CUTINS.toxic_parents : CUTINS.father,
+        duration: 2000
       });
       const weakLabel = { eco: "経済力", cha: "魅力", com: "コミュ力", all: "全ステ総合" }[f.weak];
       const reply = await askChoice(
@@ -3343,7 +3672,8 @@ html, body {
           { value: "eco", label: "年収と将来設計を堂々と提示する", sub: `経済力勝負（現在 ${Math.round(S.eco)}）${f.weak === "eco" ? " ★特効!!" : ""}`, style: f.weak === "eco" ? "hot" : "" },
           { value: "cha", label: "誰よりも幸せにすると熱意で押し切る", sub: `魅力勝負（現在 ${Math.round(S.cha)}）${f.weak === "cha" ? " ★特効!!" : ""}`, style: f.weak === "cha" ? "hot" : "" },
           { value: "com", label: "誠意の土下座＆真っ直ぐな言葉", sub: `コミュ力勝負（現在 ${Math.round(S.com)}）＋虎柄復活率UP${f.weak === "com" ? " ★特効!!" : ""}`, style: "risk" }
-        ]
+        ],
+        isHell ? CUTINS.toxic_parents : CUTINS.father
       );
       const statVal = reply === "eco" ? S.eco : reply === "cha" ? S.cha : S.com;
       const isWeakHit = f.weak === reply || (f.weak === "all" && S.dev >= 72);
@@ -3351,8 +3681,9 @@ html, body {
         26 + (statVal - 38) * 0.85 + (S.dev - target.reqDev) * 1.4
         + (isWeakHit ? 14 : 0)
         + (target.fatherWeakened ? 12 : 0)
-        + (S.flags.pure_bond ? 12 : 0),
-        18, 72
+        + (S.flags.pure_bond ? 12 : 0)
+        - (isHell ? 14 : 0),
+        12, 72
       );
       S.prevPhase = S.phase;
       S.phase = "FATHER_BATTLE";
@@ -3362,6 +3693,7 @@ html, body {
         isReunion,
         reply,
         left: 3,
+        isHell,
         gauge: startGauge,
         revBonus: (reply === "com" ? 0.14 : 0) + (target.revivalBoost ? 0.18 : 0) + (S.flags.pure_bond ? 0.12 : 0)
       };
@@ -3369,7 +3701,7 @@ html, body {
         "FATHER BATTLE CZ — 3G",
         `${f.title}と3G決戦!!`,
         `PUSHでリールを回せ！ベル/リプで期待度UP、レア役・BAR・赤7なら一撃撃破!!`,
-        { kickerCls: "danger", titleCls: "gold", artSrc: CUTINS.father }
+        { kickerCls: "danger", titleCls: "gold", artSrc: isHell ? CUTINS.toxic_parents : CUTINS.father }
       );
       updateUI();
     } else {
@@ -3407,11 +3739,12 @@ html, body {
         title: "親父撃破!! 結婚承諾!!",
         sub: `${b.target.name}とのゴールイン確定!! 祝福のレインボー!!`,
         bgClass: "fever-bg",
-        imgSrc: getHeroArt("rainbow"),
+        imgSrc: CUTINS.wedding,
         duration: 1650
       });
       addDigest(`${b.target.name}の父親を3Gバトルで正面突破！`, 5);
-      await completeMarriage(b.target, b.isSwitch, b.isReunion, "father_clear");
+      if (b.isHell) unlockPremiere("hell_parents");
+      await completeMarriage(b.target, b.isSwitch, b.isReunion, b.isHell ? "hell_clear" : "father_clear");
       return;
     }
 
@@ -3434,11 +3767,12 @@ html, body {
         title: "親父撃破!! 結婚承諾!!",
         sub: `「…分かった、${b.target.name}を頼むぞ！」涙の結婚承諾!!`,
         bgClass: "fever-bg",
-        imgSrc: getHeroArt("rainbow"),
+        imgSrc: CUTINS.wedding,
         duration: 1650
       });
       addDigest(`${b.target.name}の父親を正面突破し結婚承諾！`, 5);
-      await completeMarriage(b.target, b.isSwitch, b.isReunion, "father_clear");
+      if (b.isHell) unlockPremiere("hell_parents");
+      await completeMarriage(b.target, b.isSwitch, b.isReunion, b.isHell ? "hell_clear" : "father_clear");
     } else {
       const revRate = clamp(0.28 + b.revBonus, 0.28, 0.72);
       if (Math.random() < revRate) {
@@ -3448,7 +3782,7 @@ html, body {
           title: "お父さんやめて!!",
           sub: `${b.target.name}「私がこの人と幸せになるって決めたの!!」奇跡の虎柄逆転結婚!!`,
           bgClass: "tiger",
-          imgSrc: getHeroArt("rainbow"),
+          imgSrc: CUTINS.tiger_revival,
           duration: 2100
         });
         addDigest(`破談寸前から「お父さんやめて!!」虎柄逆転婚！`, 5);
@@ -3472,7 +3806,7 @@ html, body {
         title: "プロポーズ大成功!!",
         sub: `${target.name}（${target.role}）と晴れてゴールイン!!`,
         bgClass: "fever-bg",
-        imgSrc: getHeroArt("rainbow"),
+        imgSrc: CUTINS.wedding,
         duration: 1600
       });
       addDigest(`${target.name}（${target.role}）と晴れて結婚成立！`, 5);
@@ -3481,6 +3815,7 @@ html, body {
     if (endId === "zaibatsu") unlockPremiere("zaibatsu_clear");
     if (endId === "comeback_affair") unlockPremiere("comeback");
     if (endId === "speed_marriage") unlockPremiere("speed_婚");
+    if (endId === "menhera_love") unlockPremiere("menhera_clear");
     finishGame(endId, target);
   }
 
@@ -3491,6 +3826,8 @@ html, body {
     if (isSwitch && S.affairUsed) return "noriae";
     if (target.tier === "SSS") return "zaibatsu";
     if (target.tier === "SS" || target.tier === "S") return "hispec";
+    if (target.menhera) return "menhera_love";
+    if (route === "hell_clear") return "hell_parents_clear";
     if (route === "father_clear") return "father_clear";
     if (target.role === "幼なじみ") return "childhood";
     if (!S.affairUsed) return "pure_happy";
@@ -3499,6 +3836,7 @@ html, body {
 
   async function enterFever(rate = 0.78, isFreeze = false) {
     AudioFX.fever();
+    recoverBurnout("FEVER突入");
     S.prevPhase = S.phase === "FEVER" ? S.prevPhase : S.phase;
     S.phase = "FEVER";
     S.feverLeft = isFreeze ? 7 : 5;
@@ -3512,7 +3850,7 @@ html, body {
       title: isFreeze ? "★ロングフリーズ・モテ期無双★" : "777 婚活FEVER RUSH!!",
       sub: isFreeze ? "継続率85%のプレミアム上位AT突入!! 全候補好感度MAX＆超爆伸び!!" : "超高確率ループ突入!! 出玉（偏差値）＆全員の好感度が爆伸び!!",
       bgClass: "fever-bg",
-      imgSrc: getHeroArt("rainbow"),
+      imgSrc: isFreeze ? CUTINS.freeze : getHeroArt("rainbow"),
       duration: isFreeze ? 2000 : 1600
     });
     if (isFreeze) {
@@ -3733,7 +4071,19 @@ html, body {
         setStage("TROUBLE", sb.title, sb.text, { kickerCls: "danger" });
         addToast("婚活トラブル…", "neg");
       } else if (!S.omen) {
-        setStage(`ACT ${S.act} — ${S.age}歳`, `${S.age}歳の日常`, pick(D.spinLogs.MISS[actIdx]));
+        const menheraP = S.partners.find(p => p.menhera);
+        if (menheraP && Math.random() < 0.55) {
+          S.eco = Math.max(15, S.eco - 2);
+          S.cha = Math.max(15, S.cha - 2);
+          setStage("MENHERA DRAIN", `${menheraP.name}の激重束縛!!`, "「返信3分遅いんだけど誰といたの？」メンタルと財布が削られる…！", { kickerCls: "danger" });
+          addToast("束縛ダメージ -2", "neg");
+        } else if (S.age >= 35 && Math.random() < (S.burnout ? 0.65 : 0.42)) {
+          S.cha = Math.max(15, S.cha - 1);
+          setStage(`ACT ${S.act} — 加齢プレッシャー`, `${S.age}歳…市場のリアル`, S.burnout ? "婚活疲れで目の下にクマが…FEVERで垢抜け復活を狙え！" : "35歳以降の現実…魅力が微減！経済力とコミュ力で殴り返せ！");
+          addToast("加齢・疲れ 魅力-1", "neg");
+        } else {
+          setStage(`ACT ${S.act} — ${S.age}歳`, `${S.age}歳の日常`, pick(D.spinLogs.MISS[actIdx]));
+        }
       }
     }
 
@@ -3758,6 +4108,8 @@ html, body {
     updateUI();
 
     if (!S.ended) await checkConfessionReady();
+    if (!S.ended) await checkMenheraAwakening();
+    if (!S.ended) await checkBurnoutDebuff();
     if (!S.ended) await checkStoryZones();
     if (!S.ended && S.spinsLeft <= 0 && S.phase !== "FATHER_BATTLE") await resolveAge45Ending();
 
@@ -3803,6 +4155,8 @@ html, body {
       hispec: "玉の輿ハンター",
       noriae: "禁断の乗り換え師",
       tiger_revival: "虎柄ミラクル男/女",
+      hell_parents_clear: "鬼実家スレイヤー",
+      menhera_love: "激重愛の調教師",
       father_clear: "親父クラッシャー",
       comeback_affair: "不死身のリベンジャー",
       reunion_love: "運命の復縁者",
@@ -3839,6 +4193,31 @@ html, body {
 
     const ov = $("ending-overlay");
     $("end-badge").textContent = `${endObj.badge} ／ 推定設定 ${S.setting}`;
+    const endVis = $("end-visual-wrap");
+    const endCutin = $("end-cutin-img");
+    const endPBadge = $("end-partner-badge");
+    const endPImg = $("end-partner-img");
+    const endPName = $("end-partner-name");
+    const endArt =
+      endId === "menhera_marry" ? CUTINS.menhera :
+      endId === "toxic_parents_win" ? CUTINS.toxic_parents :
+      (endId === "shuraba_end" || endId === "affair_ruin") ? CUTINS.shuraba :
+      (endId === "reunion_marry" || endId === "destiny_40") ? CUTINS.reunion :
+      (endId === "burnout_solo" || endId === "solo_end" || endId === "rich_solo") ? CUTINS.burnout :
+      partner ? CUTINS.wedding : getHeroArt("rainbow");
+    if (endVis && endCutin) {
+      endCutin.src = endArt;
+      endVis.classList.add("show");
+    }
+    if (endPBadge && endPImg && endPName) {
+      if (partner) {
+        endPImg.src = `assets/partners/${partner.id}.svg`;
+        endPName.innerHTML = `${partner.name}<small>${partner.role} (${partner.tier})</small>`;
+        endPBadge.classList.add("show");
+      } else {
+        endPBadge.classList.remove("show");
+      }
+    }
     $("end-epithet").textContent = epithet;
     $("end-epithet").style.display = "none";
     $("end-title").textContent = "生涯ダイジェスト再生中…";
@@ -4035,6 +4414,7 @@ html, body {
 
   function startNewGame() {
     S = createInitialState(selectedGender, selectedMachine);
+    D.partners[selectedGender].forEach(p => { const im = new Image(); im.src = `assets/partners/${p.id}.svg`; });
     $("start-overlay").classList.remove("show");
     $("ending-overlay").classList.remove("show");
     elChoiceBox.classList.remove("show");
